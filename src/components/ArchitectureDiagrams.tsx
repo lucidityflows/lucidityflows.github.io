@@ -2,13 +2,6 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   XCircle,
-  Lock,
-  Database,
-  Server,
-  ShieldCheck,
-  Sparkles,
-  ChevronDown,
-  ChevronUp,
   Sliders,
 } from 'lucide-react';
 import { MICROSERVICES, MICROFRONTENDS, SHARED_PACKAGES, MicroserviceSpec } from '../data/whitepaperData';

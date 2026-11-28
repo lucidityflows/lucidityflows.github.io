@@ -1,12 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   BookOpen,
   ArrowRight,
   ExternalLink,
   Mail,
   Github,
-  FileText,
-  Layers,
 } from 'lucide-react';
 import { AUTHOR_PROFILE, OTHER_PROJECTS, VERICHRON_PUBLICATIONS } from './data/whitepaperData';
 import { RecoverWhitepaper } from './components/RecoverWhitepaper';

@@ -2,8 +2,6 @@ import React from 'react';
 import {
   Printer,
   ArrowLeft,
-  CheckCircle2,
-  AlertTriangle,
   ExternalLink,
 } from 'lucide-react';
 import { AUTHOR_PROFILE, RECOVER_METRICS, VERICHRON_PUBLICATIONS } from '../data/whitepaperData';
