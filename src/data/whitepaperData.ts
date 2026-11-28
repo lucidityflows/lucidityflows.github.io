@@ -91,30 +91,96 @@ export const VERICHRON_PUBLICATIONS: VerichronPublication[] = [
   },
 ];
 
+export interface CareerRole {
+  company: string;
+  role: string;
+  period: string;
+  location: string;
+  summary: string;
+}
+
+export const CAREER_BACKGROUND: CareerRole[] = [
+  {
+    company: 'Verichron Inc.',
+    role: 'Founder & Lead Systems Architect',
+    period: 'Jul 2025 – Present',
+    location: 'Austin, TX',
+    summary:
+      'Architecting Verichron, an offline-first, air-gapped iOS digital forensics workbench (Rust, TypeScript, PostgreSQL) with deterministic Apple restore-archive parsers and dual-seal chain-of-custody verification. Previously architected the 12-microservice Verichron Recover enterprise SaaS platform on GCP.',
+  },
+  {
+    company: 'Texas Sports Academy',
+    role: 'Senior Software Engineer (Contract)',
+    period: 'Jan 2026 – Mar 2026',
+    location: 'Austin, TX',
+    summary:
+      'Migrated a context-prompt SMS conversational system to a Retrieval-Augmented Generation (RAG) architecture—reducing token consumption while increasing response accuracy—and integrated an automated multi-model regression evaluation suite into the CI pipeline.',
+  },
+  {
+    company: 'Futurex',
+    role: 'Senior Frontend Engineer (Contract)',
+    period: 'Apr 2025 – Jul 2025',
+    location: 'Bulverde, TX',
+    summary:
+      'Led UI modernization of core enterprise cryptographic key-management infrastructure from a legacy stack to React and TypeScript, delivering a high-compliance security dashboard and shared component system for financial institution administrators.',
+  },
+  {
+    company: 'KNOWiNK',
+    role: 'Software Engineer',
+    period: 'Jan 2023 – Nov 2024',
+    location: 'Remote (St. Louis, MO)',
+    summary:
+      'Engineered and optimized a TypeScript/NestJS multi-service backend for regulated government election systems, cutting API latency by 15% and leading a zero-downtime MongoDB-to-PostgreSQL schema migration and data backfill.',
+  },
+  {
+    company: 'DoorCast',
+    role: 'Senior Software Engineer',
+    period: 'May 2023 – Aug 2024',
+    location: 'Remote (Grapevine, TX)',
+    summary:
+      'Built executive KPI dashboards, operational reporting tools, and automated market-data ingestion and normalization pipelines for a multi-market property management platform.',
+  },
+  {
+    company: 'Tata Consultancy Services (Client: Apple)',
+    role: 'Software Engineer (Contract)',
+    period: 'Aug 2020 – Feb 2023',
+    location: 'Austin, TX',
+    summary:
+      'Architected a real-time QA telemetry dashboard replacing manual spreadsheet workflows and engineered an executive launch-room big-data analytics platform monitoring worldwide sales, payment types, and project health.',
+  },
+];
+
+export const EDUCATION_SUMMARY = {
+  university: "St. Edward's University",
+  degree: 'B.S. in Computer Science, Cum Laude',
+  location: 'Austin, TX',
+};
+
 export const AUTHOR_PROFILE = {
   name: 'Robert Torres',
   title: 'Founder & Lead Systems Architect',
   organization: 'Verichron Inc.',
   handle: 'lucidityflows',
   email: 'robert.torres@verichroninc.com',
+  linkedin: 'https://www.linkedin.com/in/robert-torres-swe',
   website: 'https://verichroninc.com',
   githubPersonal: 'https://github.com/lucidityflows',
   githubRecoverRepo: 'https://github.com/lucidityflows/verichron-recover',
   githubOrg: 'https://github.com/verichroninc',
-  location: 'United States',
+  location: 'Austin, TX',
   tagline:
-    'Designing deterministic, cryptographically verifiable, and high-throughput distributed systems across regulated finance, host security, and digital forensics.',
+    'Software Engineer & Lead Systems Architect building deterministic, evidence-grade systems across digital forensics, regulated enterprise SaaS, and security infrastructure.',
   executiveBio:
-    'Systems architect and engineering founder focused on evidence-grade software architecture. Before focusing Verichron Inc. exclusively on our upcoming forensic workbench release, I architected and built Verichron Recover—a 12-microservice, 6-microfrontend multi-tenant enterprise SaaS platform for regulated debt recovery. This site serves as an open architectural archive and technical monograph repository.',
+    'Software Architect and Engineer with 5+ years of experience building high-compliance SaaS, cryptographic key-management interfaces, and data-intensive distributed systems for government (KNOWiNK), enterprise (Apple via TCS, Futurex), and startup teams. Currently Founder & Lead Systems Architect at Verichron Inc.',
 };
 
 export const RECOVER_METRICS = [
   { label: 'Independent Microservices', value: '12', detail: 'Strict DDD bounded contexts with isolated databases' },
   { label: 'Specialized Micro-Frontends', value: '6', detail: 'Role-isolated React + TanStack + Orval clients' },
   { label: 'Shared Workspace Packages', value: '13', detail: 'Compile-time event contracts, HMAC guards & RBAC' },
-  { label: 'CQRS Hot-Path Read Latency', value: '< 5ms', detail: 'Denormalized Redis read-models for cross-org queries' },
-  { label: 'Audit Retention Architecture', value: '7 Years', detail: '90-day partitioned Postgres → GCS Parquet + BigQuery' },
-  { label: 'Vertex AI Entity Resolution', value: '95%+', detail: 'Global/Local creditor deduplication with human-in-the-loop' },
+  { label: 'CQRS Read-Model Target', value: '< 5ms', detail: 'Design target via local Redis set/hash projections' },
+  { label: 'Audit Retention Design', value: '7 Years', detail: '90-day Postgres range partitions → GCS Parquet' },
+  { label: 'Entity Resolution Threshold', value: '≥ 95%', detail: 'Confidence gate for "Green Strip" human approval' },
 ];
 
 export const MICROSERVICES: MicroserviceSpec[] = [

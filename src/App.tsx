@@ -6,7 +6,13 @@ import {
   Mail,
   Github,
 } from 'lucide-react';
-import { AUTHOR_PROFILE, OTHER_PROJECTS, VERICHRON_PUBLICATIONS } from './data/whitepaperData';
+import {
+  AUTHOR_PROFILE,
+  OTHER_PROJECTS,
+  VERICHRON_PUBLICATIONS,
+  CAREER_BACKGROUND,
+  EDUCATION_SUMMARY,
+} from './data/whitepaperData';
 import { RecoverWhitepaper } from './components/RecoverWhitepaper';
 
 type ViewMode = 'home' | 'whitepaper' | 'projects';
@@ -128,12 +134,63 @@ export function App() {
                   <span>github.com/verichroninc</span>
                 </a>
                 <a
+                  href={AUTHOR_PROFILE.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-stone-950 inline-flex items-center gap-1.5 underline decoration-stone-300"
+                >
+                  <span>linkedin.com/in/robert-torres-swe</span>
+                </a>
+                <a
                   href={`mailto:${AUTHOR_PROFILE.email}`}
                   className="hover:text-stone-950 inline-flex items-center gap-1.5 underline decoration-stone-300"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>{AUTHOR_PROFILE.email}</span>
                 </a>
+              </div>
+            </section>
+
+            {/* Professional & Academic Background (Establishes Engineering Credibility in < 1 Minute) */}
+            <section className="space-y-5 pt-2">
+              <div className="border-b border-stone-200 pb-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                <div>
+                  <div className="text-xs font-mono uppercase tracking-wider text-stone-500">
+                    Professional &amp; Academic Background
+                  </div>
+                  <h2 className="font-serif-editorial text-2xl text-stone-900 mt-0.5">
+                    Industry Experience
+                  </h2>
+                </div>
+                <span className="text-xs font-mono text-stone-500">
+                  {EDUCATION_SUMMARY.degree} • {EDUCATION_SUMMARY.university}
+                </span>
+              </div>
+
+              <p className="text-sm text-stone-600 leading-relaxed max-w-3xl">
+                {AUTHOR_PROFILE.executiveBio}
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {CAREER_BACKGROUND.map((job) => (
+                  <div
+                    key={`${job.company}-${job.period}`}
+                    className="rounded-xl border border-stone-200 bg-white p-4 space-y-1.5 shadow-2xs"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-stone-900">{job.company}</h3>
+                      <span className="text-[11px] font-mono text-stone-500 shrink-0">
+                        {job.period}
+                      </span>
+                    </div>
+                    <div className="text-xs font-medium text-stone-600">
+                      {job.role} • {job.location}
+                    </div>
+                    <p className="text-xs text-stone-600 leading-relaxed pt-1">
+                      {job.summary}
+                    </p>
+                  </div>
+                ))}
               </div>
             </section>
 

@@ -1,31 +1,38 @@
-# Robert Torres — Systems Architect & Engineering Portfolio
+# Robert Torres — Systems Architecture Portfolio & Monograph Archive
 
-Personal engineering portfolio and architectural monograph repository for **Robert Torres**, Founder of **Verichron Inc.** (`@lucidityflows`).
+Source repository for **[https://lucidityflows.github.io](https://lucidityflows.github.io)**, the personal engineering portfolio and architectural monograph archive of **Robert Torres** (Founder & Lead Systems Architect, [Verichron Inc.](https://verichroninc.com)).
 
-## Featured Publication
+---
 
-- **Verichron Recover (`VR-ARC-2026-01`)**: *Architecting an Event-Driven, Multi-Tenant Enterprise FinTech SaaS with Proactive Regulatory Gating and Dual-Layer Cryptographic Auditing*.
-  - Synthesizes the complete 12-microservice, 6-microfrontend, 13-package architecture of Verichron Recover (`/home/sleepy-cat/Code/recover-public`).
-  - Explains the strategic founder decision to archive the pre-release debt collection SaaS in order to focus 100% on the upcoming commercial release of **Verichron** (the air-gapped iOS digital forensics workbench at [verichroninc.com](https://verichroninc.com)).
-  - Includes **5 interactive architectural blueprints & simulators**:
-    1. **12-API & 6-MFE Topology Explorer** (inspect per-service databases, entities, and GCP Pub/Sub events)
-    2. **Multi-Tenant Isolation vs. Sub-5ms Redis CQRS Consumer Read-Model**
-    3. **"Block, Don't Flag" Interactive 5 Iron Rules Compliance Simulator** (live FDCPA / CFPB Reg F pre-flight evaluator)
-    4. **Dual-Layer Vertical AI Cryptographic Audit Pipeline** (90-day Partitioned Postgres → 7-Year GCS Parquet / BigQuery + Vertex AI Gemini Flash anomaly detection)
-    5. **Global/Local Creditor Master & Vertex AI Entity Resolution**
+## Purpose & Contents
 
-## Running Locally
+1. **Professional Background & Current Work**:
+   - Overview of 5+ years of software engineering and architecture experience across regulated government systems (**KNOWiNK**), enterprise cryptographic key management (**Futurex**), enterprise analytics (**Apple** via Tata Consultancy Services), and **Verichron Inc.**
+   - Links to the three technical publications for our flagship commercial product, **[Verichron](https://verichroninc.com)** (an air-gapped iOS digital forensics workbench):
+     - *[Verichron: Provenance With Privacy](https://verichroninc.com/white-paper)*
+     - *[Verichron: Implementation Mechanics](https://verichroninc.com/implementation-mechanics)*
+     - *[Verichron: Claims and Evidence (C-01 – C-72)](https://verichroninc.com/claims-and-evidence)*
+
+2. **Featured Architectural Monograph (`VR-ARC-2026-01`)**:
+   - *Verichron Recover: Architecting a Multi-Tenant Enterprise FinTech SaaS with Proactive Regulatory Gating*.
+   - A 6-chapter interactive case study documenting the 12-microservice, 6-microfrontend reference architecture published at **[`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover)**, including three contextual interactive diagrams:
+     - **Figure 1.1**: 12-API, 6-MFE & Shared Contract Monorepo Topology Explorer
+     - **Figure 3.1**: Tri-Tier JWT Authorization & Redis CQRS Read-Model Projection
+     - **Figure 4.1**: *"Block, Don't Flag"* Runtime Regulatory Gatekeeper Simulator (`POST /compliance/check`)
+
+3. **Selected Open Repositories**:
+   - **[`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover)** — Multi-tenant enterprise FinTech SaaS reference architecture.
+   - **[`lucidityflows/debian-ci-hardening`](https://github.com/lucidityflows/debian-ci-hardening)** — Zero-trust Debian host hardening, tested Go HMAC-SHA256 webhook gatekeeper, and Woodpecker CI bootstrap.
+   - **[`lucidityflows/lucid-vigil`](https://github.com/lucidityflows/lucid-vigil)** — Go host security telemetry proof-of-concept featuring **Scribe**, an append-only SHA-256 hash-chained chain-of-custody ledger.
+
+---
+
+## Local Development & Build
+
+Built with React 18, TypeScript, Vite, and Tailwind CSS v4. Deployed automatically to GitHub Pages via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
 
 ```bash
-cd /home/sleepy-cat/Code/portfolio
+npm install
 npm run dev
+npm run build
 ```
-
-## Building for Production / Static Hosting
-
-```bash
-cd /home/sleepy-cat/Code/portfolio
-./node_modules/.bin/vite build
-```
-
-The static production bundle is emitted to `dist/` and can be deployed directly to Cloudflare Pages, Vercel, Netlify, or GitHub Pages.
