@@ -1,0 +1,470 @@
+export interface MicroserviceSpec {
+  id: string;
+  name: string;
+  tier: 'core' | 'workstation' | 'automation' | 'intelligence';
+  tierLabel: string;
+  database: string;
+  summary: string;
+  boundedContext: string;
+  keyEntities: string[];
+  publishedEvents: string[];
+  subscribedEvents: string[];
+  architecturalHighlight: string;
+}
+
+export interface MicrofrontendSpec {
+  id: string;
+  name: string;
+  audience: string;
+  primaryRole: string;
+  keyCapabilities: string[];
+  securityBoundary: string;
+}
+
+export interface SharedPackageSpec {
+  name: string;
+  role: string;
+  description: string;
+}
+
+export interface EngineeringProject {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  status: string;
+  summary: string;
+  architectureHighlights: string[];
+  techStack: string[];
+  link?: string;
+  linkLabel?: string;
+  isFlagshipNotice?: boolean;
+}
+
+export interface VerichronPublication {
+  id: string;
+  title: string;
+  subtitle: string;
+  version: string;
+  roleInTrilogy: string;
+  summary: string;
+  url: string;
+  routeLabel: string;
+}
+
+export const VERICHRON_PUBLICATIONS: VerichronPublication[] = [
+  {
+    id: 'provenance-with-privacy',
+    title: 'Verichron: Provenance With Privacy',
+    subtitle:
+      "The Verichron White Paper: how Verichron examines a logical iPhone backup on the user's own computer, what each of its results means, and where each result stops.",
+    version: 'Version 0.15',
+    roleInTrilogy: 'Part I • The Design & Argument',
+    summary:
+      'Sets out the five foundational constraints—Offline by design, Backups first by choice, Nothing is overwritten, Parsers verified against public Apple restore archives, and Evidence not verdicts—explaining why every check ends in Indicator Found, No Indicator Found, or Not Examined.',
+    url: 'https://verichroninc.com/white-paper',
+    routeLabel: 'verichroninc.com/white-paper',
+  },
+  {
+    id: 'implementation-mechanics',
+    title: 'Verichron: Implementation Mechanics',
+    subtitle:
+      'How each part of Verichron works, for readers who want to check the design described in Verichron: Provenance With Privacy.',
+    version: 'Version 0.3',
+    roleInTrilogy: 'Part II • Technical Mechanics',
+    summary:
+      'Details the four-way backup file accounting (Read, Inventoried, Not Read, Missing), the 30-vector attack-vector registry across seven groups, Seal 1 (original backup) and Seal 2 (working copy) custody chains, and deterministic SQLite/plist schema verification.',
+    url: 'https://verichroninc.com/implementation-mechanics',
+    routeLabel: 'verichroninc.com/implementation-mechanics',
+  },
+  {
+    id: 'claims-and-evidence',
+    title: 'Verichron: Claims and Evidence',
+    subtitle:
+      'Every product claim the Verichron White Paper and its Implementation Mechanics make, with its status and how it can be checked.',
+    version: 'Version 0.7',
+    roleInTrilogy: 'Part III • Verifiable Claims Register (C-01 – C-72)',
+    summary:
+      'An itemized register of 72 permanent product claims (C-01 to C-72), separating what is Shown today (by tests, full process traces, or measurements) from what is Not Yet Shown, alongside plain instructions on how an examiner can verify each claim independently.',
+    url: 'https://verichroninc.com/claims-and-evidence',
+    routeLabel: 'verichroninc.com/claims-and-evidence',
+  },
+];
+
+export const AUTHOR_PROFILE = {
+  name: 'Robert Torres',
+  title: 'Founder & Lead Systems Architect',
+  organization: 'Verichron Inc.',
+  handle: 'lucidityflows',
+  email: 'robert.torres@verichroninc.com',
+  website: 'https://verichroninc.com',
+  githubPersonal: 'https://github.com/lucidityflows',
+  githubRecoverRepo: 'https://github.com/lucidityflows/verichron-recover',
+  githubOrg: 'https://github.com/verichroninc',
+  location: 'United States',
+  tagline:
+    'Designing deterministic, cryptographically verifiable, and high-throughput distributed systems across regulated finance, host security, and digital forensics.',
+  executiveBio:
+    'Systems architect and engineering founder focused on evidence-grade software architecture. Before focusing Verichron Inc. exclusively on our upcoming forensic workbench release, I architected and built Verichron Recover—a 12-microservice, 6-microfrontend multi-tenant enterprise SaaS platform for regulated debt recovery. This site serves as an open architectural archive and technical monograph repository.',
+};
+
+export const RECOVER_METRICS = [
+  { label: 'Independent Microservices', value: '12', detail: 'Strict DDD bounded contexts with isolated databases' },
+  { label: 'Specialized Micro-Frontends', value: '6', detail: 'Role-isolated React + TanStack + Orval clients' },
+  { label: 'Shared Workspace Packages', value: '13', detail: 'Compile-time event contracts, HMAC guards & RBAC' },
+  { label: 'CQRS Hot-Path Read Latency', value: '< 5ms', detail: 'Denormalized Redis read-models for cross-org queries' },
+  { label: 'Audit Retention Architecture', value: '7 Years', detail: '90-day partitioned Postgres → GCS Parquet + BigQuery' },
+  { label: 'Vertex AI Entity Resolution', value: '95%+', detail: 'Global/Local creditor deduplication with human-in-the-loop' },
+];
+
+export const MICROSERVICES: MicroserviceSpec[] = [
+  {
+    id: 'api-users',
+    name: 'api-users',
+    tier: 'core',
+    tierLabel: 'Core Identity & Tenant Foundation',
+    database: 'PostgreSQL (users_db)',
+    summary: 'IAM source of truth managing multi-context identities, session lifecycles, MFA, and tri-tier RBAC claims.',
+    boundedContext: 'Identity & Access Management (IAM)',
+    keyEntities: ['User', 'Role', 'Permission', 'RefreshToken', 'SecuritySession'],
+    publishedEvents: ['USER.CREATED', 'USER.ROLE_UPDATED', 'AUTH.SESSION_REVOKED'],
+    subscribedEvents: ['ORG.MEMBER_INVITED', 'DEBTOR.PORTAL_ACTIVATED'],
+    architecturalHighlight:
+      'Issues context-specific JWTs distinguishing PLATFORM_USER, ORG_USER (single-tenant scoped), and DEBTOR_USER (multi-org self-scoped).',
+  },
+  {
+    id: 'api-organizations',
+    name: 'api-organizations',
+    tier: 'core',
+    tierLabel: 'Core Identity & Tenant Foundation',
+    database: 'PostgreSQL (organizations_db) + Redis (WebSocket Bridge)',
+    summary: 'Tenant lifecycle manager, hierarchical corporate modeling, dynamic JSONB policy brain, and real-time WebSocket notification bridge.',
+    boundedContext: 'Tenant & Policy Governance',
+    keyEntities: ['Organization', 'OrganizationHierarchy', 'TenantSettingsJSONB', 'Team', 'OnboardingState'],
+    publishedEvents: ['ORG.ONBOARDING_COMPLETED', 'ORG.COMPLIANCE_SETTINGS_CHANGED', 'TEAM.ROSTER_UPDATED'],
+    subscribedEvents: ['ANALYTICS.DASHBOARD_UPDATED', 'AUDIT.ALERT_TRIGGERED'],
+    architecturalHighlight:
+      'Acts as the policy "Brain" for tenant-specific compliance overrides and hosts the centralized Socket.IO Redis adapter bridge.',
+  },
+  {
+    id: 'api-debts',
+    name: 'api-debts',
+    tier: 'core',
+    tierLabel: 'Core Financial & Ledger Tier',
+    database: 'PostgreSQL (debts_db) + Redis (CQRS Read Model)',
+    summary: 'Owns the "Pure Debt" immutable financial ledger, portfolio imports, 50-state Statute of Limitations engine, and Vertex AI creditor resolution.',
+    boundedContext: 'Financial Ledger & Creditor Master',
+    keyEntities: ['Debt', 'Portfolio', 'GlobalCreditor', 'Creditor', 'CreditorConflict', 'ChargeOffHistory'],
+    publishedEvents: ['DEBT.IMPORTED', 'DEBT.BALANCE_UPDATED', 'DEBT.STATUS_CHANGED', 'CREDITOR.CONFLICT_DETECTED'],
+    subscribedEvents: ['TRANSACTION.PAYMENT_SETTLED', 'TRANSACTION.BANKRUPTCY_FILED', 'DEBTOR.USER_LINKED'],
+    architecturalHighlight:
+      'Enforces the "Pure Debt" pattern: zero collector assignment columns in Postgres to eliminate operational write-amplification.',
+  },
+  {
+    id: 'api-debtors',
+    name: 'api-debtors',
+    tier: 'core',
+    tierLabel: 'Core Financial & Ledger Tier',
+    database: 'PostgreSQL (debtors_db)',
+    summary: 'Manages sensitive consumer PII, identity verification, skip-tracing provider choreography, and debtor-to-user account linking.',
+    boundedContext: 'Consumer Identity & PII Vault',
+    keyEntities: ['Debtor', 'DebtorContact', 'ConsentPreference', 'VerificationRecord', 'DemographicCompliance'],
+    publishedEvents: ['DEBTOR.CREATED', 'DEBTOR.PREFERENCES_UPDATED', 'DEBTOR.CEASE_AND_DESIST_ACTIVATED'],
+    subscribedEvents: ['COMMUNICATION.BOUNCED', 'VOICE.DNC_REQUESTED'],
+    architecturalHighlight:
+      'Isolates regulated PII and maintains the canonical debtorId → userId mapping that powers GDPR/FCRA cross-agency consumer self-service.',
+  },
+  {
+    id: 'api-transactions',
+    name: 'api-transactions',
+    tier: 'core',
+    tierLabel: 'Core Financial & Ledger Tier',
+    database: 'PostgreSQL (transactions_db)',
+    summary: 'Money movement engine governing Stripe payment gateways, installment plans, multi-round settlement negotiations, and bankruptcy stays.',
+    boundedContext: 'Payment Processing & Legal Agreements',
+    keyEntities: ['Transaction', 'PaymentPlan', 'SettlementOffer', 'BankruptcyFiling', 'SettlementDocument'],
+    publishedEvents: ['TRANSACTION.PAYMENT_SETTLED', 'TRANSACTION.PLAN_DEFAULTED', 'LEGAL.BANKRUPTCY_AUTOMATIC_STAY'],
+    subscribedEvents: ['DEBT.DISPUTE_OPENED', 'WORKFLOW.SETTLEMENT_APPROVED'],
+    architecturalHighlight:
+      'Models multi-occurrence legal states (Chapters 7, 11, 13 Bankruptcy) that trigger immediate platform-wide automatic collection stays.',
+  },
+  {
+    id: 'api-collectors',
+    name: 'api-collectors',
+    tier: 'workstation',
+    tierLabel: 'Tactical Workstation & Omni-Channel Tier',
+    database: 'PostgreSQL (collectors_db) + Redis (Tactical Queue)',
+    summary: 'The "Operational Brain" managing collector work queues, Debtor-360 focus orchestration, action logging, skills, and territories.',
+    boundedContext: 'Tactical Collector Operations',
+    keyEntities: ['CollectorProfile', 'WorkQueueItem', 'CollectorActionLog', 'PerformanceGoal', 'TerritoryAssignment'],
+    publishedEvents: ['COLLECTOR.ACTION_LOGGED', 'QUEUE.ITEM_COMPLETED', 'COLLECTOR.CAPACITY_CHANGED'],
+    subscribedEvents: ['AUTOMATION.ACCOUNT_ASSIGNED', 'TRANSACTION.PAYMENT_SETTLED', 'COMMUNICATION.DISPATCHED'],
+    architecturalHighlight:
+      'Absorbs high-frequency tactical state transitions (queue reordering, assignments, dial attempts) in Redis + local tables without touching api-debts.',
+  },
+  {
+    id: 'api-communications',
+    name: 'api-communications',
+    tier: 'workstation',
+    tierLabel: 'Tactical Workstation & Omni-Channel Tier',
+    database: 'PostgreSQL (communications_db) + MongoDB (High-Volume Logs)',
+    summary: 'Omni-channel dispatch engine (Email, SMS, Letter) enforcing the proactive "Block, Don\'t Flag" 5 Iron Rules compliance gatekeeper.',
+    boundedContext: 'Compliant Outbound Messaging',
+    keyEntities: ['CommunicationTemplate', 'DispatchRule', 'CommunicationLog (MongoDB)', 'ChannelConsentSnapshot'],
+    publishedEvents: ['COMMUNICATION.DISPATCHED', 'COMMUNICATION.BLOCKED_BY_COMPLIANCE', 'COMMUNICATION.DELIVERY_STATUS'],
+    subscribedEvents: ['ORG.COMPLIANCE_SETTINGS_CHANGED', 'DEBTOR.PREFERENCES_UPDATED', 'WORKFLOW.DISPATCH_REQUESTED'],
+    architecturalHighlight:
+      'Exposes pre-flight POST /compliance/check and hard-blocks FDCPA time-zone, Reg F 7-in-7 frequency, and Cease & Desist violations in <15ms.',
+  },
+  {
+    id: 'api-voice',
+    name: 'api-voice',
+    tier: 'workstation',
+    tierLabel: 'Tactical Workstation & Omni-Channel Tier',
+    database: 'PostgreSQL (voice_db)',
+    summary: 'Telephony connector managing Twilio WebRTC JWTs, click-to-call routing, call recording compliance, and real-time DNC enforcement.',
+    boundedContext: 'Real-Time Telephony & Voice',
+    keyEntities: ['CallSession', 'RecordingArtifact', 'TwilioCredential', 'DispositionCode'],
+    publishedEvents: ['VOICE.CALL_COMPLETED', 'VOICE.RECORDING_READY', 'VOICE.DNC_TRIGGERED'],
+    subscribedEvents: ['LEGAL.BANKRUPTCY_AUTOMATIC_STAY', 'DEBTOR.CEASE_AND_DESIST_ACTIVATED'],
+    architecturalHighlight:
+      'Enforces dual-party recording disclosure state rules and synchronizes call dispositions directly into the collector workstation stream.',
+  },
+  {
+    id: 'api-workflows',
+    name: 'api-workflows',
+    tier: 'automation',
+    tierLabel: 'Rules & Automation Execution Tier',
+    database: 'PostgreSQL (workflows_db)',
+    summary: 'Declarative rules engine defining WHAT to automate and WHEN across the dunning and recovery lifecycle.',
+    boundedContext: 'Process Definition & Rule Evaluation',
+    keyEntities: ['WorkflowDefinition', 'TriggerCondition', 'StageTransition', 'DunningCadence'],
+    publishedEvents: ['WORKFLOW.ACTION_TRIGGERED', 'WORKFLOW.STAGE_ADVANCED'],
+    subscribedEvents: ['DEBT.IMPORTED', 'TRANSACTION.PLAN_DEFAULTED', 'COMMUNICATION.BLOCKED_BY_COMPLIANCE'],
+    architecturalHighlight:
+      'Strictly separates declarative business policy (WHAT/WHEN) from heavy execution mechanics (HOW), keeping rule evaluation deterministic.',
+  },
+  {
+    id: 'api-automations',
+    name: 'api-automations',
+    tier: 'automation',
+    tierLabel: 'Rules & Automation Execution Tier',
+    database: 'PostgreSQL (automations_db)',
+    summary: 'High-throughput execution engine handling HOW automated assignments, territory load-balancing, and scheduled escalations run.',
+    boundedContext: 'Background Task & Assignment Execution',
+    keyEntities: ['AutomationJob', 'AssignmentBatch', 'EscalationExecution', 'WorkerLock'],
+    publishedEvents: ['AUTOMATION.ACCOUNT_ASSIGNED', 'AUTOMATION.BATCH_COMPLETED'],
+    subscribedEvents: ['WORKFLOW.ACTION_TRIGGERED', 'COLLECTOR.CAPACITY_CHANGED'],
+    architecturalHighlight:
+      'Consumes collector workload, skill, and territory vectors via internal orchestrators to run balanced account distribution batches.',
+  },
+  {
+    id: 'api-analytics',
+    name: 'api-analytics',
+    tier: 'intelligence',
+    tierLabel: 'Intelligence, BI & Compliance Evidence Tier',
+    database: 'PostgreSQL (analytics_db) + Redis (Query Cache)',
+    summary: 'Cross-service event orchestrator and BI engine computing real-time recovery trends, geographic creditor/debtor flows, and team leaderboards.',
+    boundedContext: 'Business Intelligence & Read Aggregation',
+    keyEntities: ['PortfolioSnapshot', 'CollectorLeaderboardProjection', 'GeographicFlowCache', 'RecoveryTrendSeries'],
+    publishedEvents: ['ANALYTICS.DASHBOARD_UPDATED', 'ANALYTICS.REPORT_GENERATED'],
+    subscribedEvents: ['TRANSACTION.PAYMENT_SETTLED', 'COMMUNICATION.DISPATCHED', 'DEBT.IMPORTED'],
+    architecturalHighlight:
+      'Uses 15+ specialized Pub/Sub scatter-gather event orchestrators with correlation IDs and Redis caching to aggregate data without cross-DB joins.',
+  },
+  {
+    id: 'api-audits',
+    name: 'api-audits',
+    tier: 'intelligence',
+    tierLabel: 'Intelligence, BI & Compliance Evidence Tier',
+    database: 'Partitioned PostgreSQL → GCS Parquet → BigQuery + Vertex AI',
+    summary: 'Dual-layer Vertical AI Compliance Engine combining court-admissible hash-chained deterministic evidence with agentic Gemini anomaly detection.',
+    boundedContext: 'Cryptographic Audit & Regulatory Defense',
+    keyEntities: ['AuditLog (Range Partitioned)', 'ActorSnapshotJSONB', 'AuditRequestCase', 'ComplianceBrief'],
+    publishedEvents: ['AUDIT.ALERT_TRIGGERED', 'AUDIT.BRIEF_GENERATED', 'AUDIT.PARTITION_ARCHIVED'],
+    subscribedEvents: ['*.CREATED', '*.UPDATED', '*.DELETED', 'COMMUNICATION.BLOCKED_BY_COMPLIANCE'],
+    architecturalHighlight:
+      'Solves the "Ghost User" and "7-Year Storage Bloat" problems via self-contained actor snapshots, JSONB delta storage, SHA-256 hash chaining, and 90-day Parquet cold offloads.',
+  },
+];
+
+export const MICROFRONTENDS: MicrofrontendSpec[] = [
+  {
+    id: 'ui-collectors',
+    name: 'ui-collectors',
+    audience: 'Collection Agents & Specialists',
+    primaryRole: 'High-Speed Keyboard-Centric Operational Workstation',
+    keyCapabilities: [
+      'Debtor-360 unified focus view hydrated via parallel scatter-gather orchestration',
+      'Real-time useComplianceCheck polling hook that physically disables voice/SMS controls at 21:00 debtor local time',
+      'Integrated WebRTC softphone, one-key disposition logging, and dynamic work-queue prioritization',
+    ],
+    securityBoundary: 'ORG_USER (ORG_COLLECTOR) scoped to single organizationId and assigned queue items',
+  },
+  {
+    id: 'ui-managers',
+    name: 'ui-managers',
+    audience: 'Organization Admins, Agency Managers & Team Leads',
+    primaryRole: 'Strategic Agency Command, Dunning Studio & Audit Request Center',
+    keyCapabilities: [
+      'The Inventory & Portfolio Segmentation suite with Vertex AI Creditor Resolver ("Green Strip" 95%+ bulk approval)',
+      'Compliance Hub policy configurator (customizing stricter-than-legal call frequency caps) & Audit Request Center',
+      'The Roster team hierarchy manager, geographic creditor-to-debtor recovery heatmaps, and Morning AI Compliance Briefs',
+    ],
+    securityBoundary: 'ORG_USER (ORG_ADMIN, ORG_MANAGER, ORG_TEAM_LEAD) with hierarchical team visibility',
+  },
+  {
+    id: 'ui-consumers',
+    name: 'ui-consumers',
+    audience: 'Consumers / Debtors',
+    primaryRole: 'Empathetic Multi-Agency Self-Service Resolution Portal',
+    keyCapabilities: [
+      'Unified cross-agency debt view powered by sub-5ms Redis CQRS read models (user_debts:{userId})',
+      'Self-service installment plan builder, settlement offer negotiation counter-proposals, and Stripe checkout',
+      'Granular channel consent & time-zone preference manager with instant propagation to api-communications',
+    ],
+    securityBoundary: 'DEBTOR_USER self-scoped ownership token across authorized organizationIds[]',
+  },
+  {
+    id: 'ui-ops',
+    name: 'ui-ops',
+    audience: 'Verichron Platform Engineers & Compliance Officers',
+    primaryRole: 'Multi-Tenant Control Plane & Global Gold-List Stewardship',
+    keyCapabilities: [
+      'Automated tenant provisioning monitor, Pub/Sub dead-letter inspection, and system health telemetry',
+      'Global Creditor "Gold List" curation (managing canonical EINs and aliases across all tenant organizations)',
+      'Cross-tenant SOC 2 / CFPB audit log verification with explicit reason-code elevation logging',
+    ],
+    securityBoundary: 'PLATFORM_USER (PLATFORM_ADMIN, PLATFORM_SUPPORT) with mandatory audit context',
+  },
+  {
+    id: 'ui-auth',
+    name: 'ui-auth',
+    audience: 'All Platform Personas',
+    primaryRole: 'Unified Identity Provider & Context Switcher',
+    keyCapabilities: [
+      'Multi-factor authentication (MFA), passwordless consumer magic links, and SSO enterprise federation',
+      'Seamless dual-role handling (e.g., an individual who is both an employee at an org and a consumer debtor)',
+      'Cryptographic session rotation and organization context token exchange',
+    ],
+    securityBoundary: 'Zero-trust public entry gateway issuing short-lived JWTs + HttpOnly refresh tokens',
+  },
+  {
+    id: 'ui-marketing',
+    name: 'ui-marketing',
+    audience: 'Prospective Enterprise Clients',
+    primaryRole: 'Public Product Showcase & Interactive Onboarding Intake',
+    keyCapabilities: [
+      'Interactive compliance ROI calculators and technical security posture documentation',
+      'Automated self-service tenant trial initiation feeding directly into onboarding.orchestrator.ts',
+    ],
+    securityBoundary: 'Public unauthenticated tier',
+  },
+];
+
+export const SHARED_PACKAGES: SharedPackageSpec[] = [
+  {
+    name: '@verichron/auth',
+    role: 'Tri-Tier JWT Guard Chain & ActiveContext Extractor',
+    description: 'Standardizes @OrganizationId(), @ActiveContext(), and role/permission guards across all 12 NestJS APIs.',
+  },
+  {
+    name: '@verichron/security',
+    role: 'HMAC-SHA256 Service-to-Service Authentication',
+    description: 'Signs and verifies internal /internal/* microservice requests using per-service cryptographic keys and replay-Window timestamps.',
+  },
+  {
+    name: '@verichron/events',
+    role: 'Canonical Domain Event Contracts',
+    description: 'TypeScript interfaces for every Pub/Sub payload; enforced at compile time and validated at runtime via class-validator DTOs.',
+  },
+  {
+    name: '@verichron/event-orchestrator',
+    role: 'Asynchronous Scatter-Gather Engine',
+    description: 'Coordinates multi-service read aggregations over GCP Pub/Sub with correlation IDs, reply-to topics, and timeout fallbacks.',
+  },
+  {
+    name: '@verichron/event-publisher & subscriber',
+    role: 'Resilient GCP Pub/Sub Transport Layer',
+    description: 'Wraps entity_id ordering keys, idempotent event_id deduplication, and dead-letter backoff policies.',
+  },
+  {
+    name: '@verichron/api-client & contracts',
+    role: 'Automated OpenAPI → Orval Type-Safe SDKs',
+    description: 'Generates strongly-typed React Query hooks directly from each microservice’s generate-openapi.ts spec.',
+  },
+  {
+    name: '@verichron/error-handling',
+    role: 'Deterministic Domain Exception Hierarchy',
+    description: 'Enforces BaseException with machine-readable errorCodes (e.g., DEBTS_PORTFOLIOS_001) and unified global HTTP filters.',
+  },
+];
+
+export const OTHER_PROJECTS: EngineeringProject[] = [
+  {
+    id: 'verichron-forensics',
+    title: 'Verichron — iOS Digital Forensics Workbench',
+    subtitle: 'Flagship Commercial Product (Approaching Initial Release)',
+    category: 'Digital Forensics & Evidence Traceability',
+    status: 'Pre-Release (Commercial)',
+    summary:
+      'An air-gapped forensic workbench for iOS devices. Acquires, hashes, decrypts, and parses encrypted iTunes/Finder backups using proprietary deterministic parsers—producing defensible reports where every extracted record is cryptographically tied to its source evidence, tool version, and hashed IOC indicator set.',
+    architectureHighlights: [
+      'Designed like a careful lab technician rather than a black-box scanner: explicitly states what evidence was examined, which indicator sets were matched, and what was not checked.',
+      'Air-gapped first architecture with staged pipeline execution (Acquire → Hash/Decrypt/Seal → Parse Stages → PostgreSQL Evidence Graph → Defensible Report).',
+      'Proprietary product of Verichron Inc. launching soon at verichroninc.com.',
+    ],
+    techStack: ['Air-Gapped Desktop Architecture', 'PostgreSQL Evidence Graph', 'Cryptographic Chain-of-Custody', 'Deterministic Parsers', 'IOC Matching Engine'],
+    link: 'https://verichroninc.com',
+    linkLabel: 'verichroninc.com',
+    isFlagshipNotice: true,
+  },
+  {
+    id: 'verichron-recover',
+    title: 'Verichron Recover — Enterprise Multi-Tenant FinTech SaaS',
+    subtitle: 'Featured Technical White-Paper & Open Reference Architecture',
+    category: 'Distributed Systems & Vertical AI Compliance',
+    status: 'Architectural Archive (Pre-Release Shelved)',
+    summary:
+      'A 12-microservice, 6-microfrontend cloud-native platform built to modernize enterprise debt recovery with proactive FDCPA/Reg F compliance gating, sub-5ms Redis CQRS cross-agency consumer portals, and a hash-chained BigQuery/Vertex AI audit engine.',
+    architectureHighlights: [
+      'Brought near initial release before making the strategic decision not to enter the debt collection market so Verichron Inc. could focus 100% on digital forensics.',
+      'Published in full on this site as an engineering white-paper demonstrating production-grade DDD, event choreography, and regulatory systems design.',
+    ],
+    techStack: ['NestJS (12 APIs)', 'React + Vite (6 MFEs)', 'PostgreSQL 16', 'Redis 7 CQRS', 'MongoDB', 'GCP Pub/Sub', 'BigQuery + Vertex AI'],
+    link: 'https://github.com/lucidityflows/verichron-recover',
+    linkLabel: 'github.com/lucidityflows/verichron-recover',
+  },
+  {
+    id: 'lucid-vigil',
+    title: 'Lucid Vigil (Sentinel) — Host Security & Anomaly Agent',
+    subtitle: 'Modular Linux Intrusion & Persistence Detection Daemon',
+    category: 'Systems Security & Host Telemetry',
+    status: 'Open Engineering Project',
+    summary:
+      'A concurrent Go security monitoring daemon for Linux hosts that schedules independent subsystem monitors across process behavior, filesystem integrity (SUID/SGID anomalies), network/DNS telemetry, persistence vectors (cron/systemd), and rootkit artifacts.',
+    architectureHighlights: [
+      'Plug-and-play scheduler architecture with zero-allocation structured JSON telemetry streaming to VictoriaLogs.',
+      'Configurable automated defensive response hooks (dynamic iptables quarantine and anomalous process termination).',
+    ],
+    techStack: ['Go (Golang)', 'Linux Kernel / Procfs', 'iptables / tcpdump', 'Zerolog + VictoriaLogs', 'Docker & Kubernetes'],
+    link: 'https://github.com/lucidityflows',
+    linkLabel: 'github.com/lucidityflows',
+  },
+  {
+    id: 'security-monitoring-suite',
+    title: 'Persistent Threat Detection & Forensic Evidence Suite',
+    subtitle: '14-Domain Security Telemetry & Offline Incident Response Kit',
+    category: 'Incident Response & Infrastructure Hardening',
+    status: 'Reference Implementation',
+    summary:
+      'End-to-end host and network security monitoring infrastructure featuring 14 specialized detection modules (firmware integrity, memory dump analysis, certificate monitoring, exfiltration detection, and behavioral analysis) paired with automated forensic evidence collection.',
+    architectureHighlights: [
+      'Air-gapped offline package builder for rapid deployment into isolated incident-response environments.',
+      'Centralized VictoriaLogs + Rsyslog aggregation pipeline with real-time terminal dashboarding and chain-of-custody evidence packaging.',
+    ],
+    techStack: ['Bash / POSIX Systems', 'VictoriaLogs', 'Rsyslog', 'Memory & Firmware Forensics', 'Network IDS'],
+    link: 'https://github.com/lucidityflows',
+    linkLabel: 'github.com/lucidityflows',
+  },
+];
