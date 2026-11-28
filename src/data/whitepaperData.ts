@@ -61,7 +61,7 @@ export const VERICHRON_PUBLICATIONS: VerichronPublication[] = [
     version: 'Version 0.15',
     roleInTrilogy: 'Part I • The Design & Argument',
     summary:
-      'Sets out the five foundational constraints—Offline by design, Backups first by choice, Nothing is overwritten, Firmware-derived parsers validated against Apple restore artifacts, and Evidence not verdicts—explaining why every check ends in Indicator Found, No Indicator Found, or Not Examined.',
+      "Sets out the five foundational principles—Offline by design, Backups first by choice, Nothing is overwritten, No verdicts, and The user's data stays the user's—alongside firmware-derived parsers verified against Apple's hash-checked IPSW restore archives and the three check outcomes (Indicator Found, No Indicator Found, Not Examined).",
     url: 'https://verichroninc.com/white-paper',
     routeLabel: 'verichroninc.com/white-paper',
   },
@@ -474,13 +474,13 @@ export const OTHER_PROJECTS: EngineeringProject[] = [
     category: 'Digital Forensics & Evidence Traceability',
     status: 'Pre-Release (Commercial)',
     summary:
-      'An air-gapped forensic workbench for iOS devices. Acquires, hashes, decrypts, and parses encrypted iTunes/Finder backups using proprietary deterministic parsers—producing defensible reports where every extracted record is cryptographically tied to its source evidence, tool version, and hashed IOC indicator set.',
+      "An offline-by-design desktop forensic workbench (Rust execution engine, Tauri desktop interface, and bundled local PostgreSQL case database) that examines logical iPhone backups on the user's own computer. Seals both the original backup (Seal 1) and working copy (Seal 2) with SHA-256 manifests, parses artifacts using firmware-derived Rust parsers verified against Apple's public IPSW restore archives and compiled Core Data (.mom) models, and accounts for every file and all 30 attack vectors.",
     architectureHighlights: [
-      'Designed like a careful lab technician rather than a black-box scanner: explicitly states what evidence was examined, which indicator sets were matched, and what was not checked.',
-      'Air-gapped first architecture with staged pipeline execution (Acquire → Hash/Decrypt/Seal → Parse Stages → PostgreSQL Evidence Graph → Defensible Report).',
-      'Proprietary product of Verichron Inc. launching soon at verichroninc.com.',
+      'Five foundational principles: Offline by design, Backups first by choice, Nothing is overwritten, No verdicts, and The user\'s data stays the user\'s.',
+      'Every backup file is counted once (Read, Inventoried, Not Read, or Missing); every check across 30 attack vectors ends in Indicator Found, No Indicator Found, or Not Examined; and every report statement is labeled Observed, Tool judgment, or Lead.',
+      'Proprietary product of Verichron Inc. with public technical publications at verichroninc.com.',
     ],
-    techStack: ['Air-Gapped Desktop Architecture', 'PostgreSQL Evidence Graph', 'Cryptographic Chain-of-Custody', 'Deterministic Parsers', 'IOC Matching Engine'],
+    techStack: ['Rust Execution Engine', 'Tauri Desktop Workbench', 'Bundled Local PostgreSQL', 'Seal 1 & Seal 2 SHA-256 Manifests', 'Firmware-Derived Parsers (IPSW / .mom)'],
     link: 'https://verichroninc.com',
     linkLabel: 'verichroninc.com',
     isFlagshipNotice: true,
