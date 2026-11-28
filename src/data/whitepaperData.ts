@@ -61,7 +61,7 @@ export const VERICHRON_PUBLICATIONS: VerichronPublication[] = [
     version: 'Version 0.15',
     roleInTrilogy: 'Part I • The Design & Argument',
     summary:
-      'Sets out the five foundational constraints—Offline by design, Backups first by choice, Nothing is overwritten, Parsers verified against public Apple restore archives, and Evidence not verdicts—explaining why every check ends in Indicator Found, No Indicator Found, or Not Examined.',
+      'Sets out the five foundational constraints—Offline by design, Backups first by choice, Nothing is overwritten, Firmware-derived parsers validated against Apple restore artifacts, and Evidence not verdicts—explaining why every check ends in Indicator Found, No Indicator Found, or Not Examined.',
     url: 'https://verichroninc.com/white-paper',
     routeLabel: 'verichroninc.com/white-paper',
   },
@@ -103,50 +103,50 @@ export const CAREER_BACKGROUND: CareerRole[] = [
   {
     company: 'Verichron Inc.',
     role: 'Founder & Lead Systems Architect',
-    period: 'Jul 2025 – Present',
+    period: '2025 – Present (Inc. 2026)',
     location: 'Austin, TX',
     summary:
-      'Architecting Verichron, an offline-first, air-gapped iOS digital forensics workbench (Rust, TypeScript, PostgreSQL) with deterministic Apple restore-archive parsers and dual-seal chain-of-custody verification. Previously architected the 12-microservice Verichron Recover enterprise SaaS platform on GCP.',
+      'Architecting Verichron, an offline-first, air-gapped iOS digital forensics workbench (Rust, TypeScript, PostgreSQL) with firmware-derived parsers validated against Apple restore artifacts and dual-seal chain-of-custody verification. Previously architected the 12-microservice Verichron Recover enterprise SaaS platform on GCP.',
   },
   {
     company: 'Texas Sports Academy',
-    role: 'Senior Software Engineer (Contract)',
+    role: 'Sr. Software Engineer (Contract)',
     period: 'Jan 2026 – Mar 2026',
     location: 'Austin, TX',
     summary:
-      'Migrated a context-prompt SMS conversational system to a Retrieval-Augmented Generation (RAG) architecture—reducing token consumption while increasing response accuracy—and integrated an automated multi-model regression evaluation suite into the CI pipeline.',
+      'Migrated a context-prompt SMS chatbot to a Retrieval-Augmented Generation (RAG) architecture—reducing token usage while increasing response accuracy—and built an automated regression evaluation suite integrated into the CI pipeline.',
   },
   {
     company: 'Futurex',
-    role: 'Senior Frontend Engineer (Contract)',
+    role: 'Sr. Frontend Engineer (Contract)',
     period: 'Apr 2025 – Jul 2025',
     location: 'Bulverde, TX',
     summary:
-      'Led UI modernization of core enterprise cryptographic key-management infrastructure from a legacy stack to React and TypeScript, delivering a high-compliance security dashboard and shared component system for financial institution administrators.',
+      'Led modernization of the core product UI from a legacy stack to React and TypeScript, establishing a shared component library and delivering a high-compliance security dashboard for enterprise cryptographic key management.',
   },
   {
     company: 'KNOWiNK',
-    role: 'Software Engineer',
+    role: 'Software Engineer (Contract-to-Hire, then Direct)',
     period: 'Jan 2023 – Nov 2024',
     location: 'Remote (St. Louis, MO)',
     summary:
-      'Engineered and optimized a TypeScript/NestJS multi-service backend for regulated government election systems, cutting API latency by 15% and leading a zero-downtime MongoDB-to-PostgreSQL schema migration and data backfill.',
+      'Reduced API latency by 15% in a TypeScript/NestJS multi-service backend via query and caching optimizations, and led a zero-downtime MongoDB-to-PostgreSQL migration (schema design, backfill, and cutover).',
   },
   {
     company: 'DoorCast',
-    role: 'Senior Software Engineer',
+    role: 'Sr. Software Engineer (Contract-to-Hire, then Direct)',
     period: 'May 2023 – Aug 2024',
     location: 'Remote (Grapevine, TX)',
     summary:
-      'Built executive KPI dashboards, operational reporting tools, and automated market-data ingestion and normalization pipelines for a multi-market property management platform.',
+      'Built executive KPI dashboards and operational reporting tools for a property management platform, and engineered automated market-data scraping and normalization pipelines.',
   },
   {
-    company: 'Tata Consultancy Services (Client: Apple)',
-    role: 'Software Engineer (Contract)',
+    company: 'Tata Consultancy Services (Contract · Client: Apple)',
+    role: 'Software Engineer',
     period: 'Aug 2020 – Feb 2023',
     location: 'Austin, TX',
     summary:
-      'Architected a real-time QA telemetry dashboard replacing manual spreadsheet workflows and engineered an executive launch-room big-data analytics platform monitoring worldwide sales, payment types, and project health.',
+      'Architected a real-time QA dashboard replacing manual spreadsheet-based reporting and engineered an executive "War-Room" big-data analytics platform monitoring worldwide sales, payment types, and project health during product launches.',
   },
 ];
 
