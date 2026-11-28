@@ -467,20 +467,4 @@ export const OTHER_PROJECTS: EngineeringProject[] = [
     link: 'https://github.com/lucidityflows/debian-ci-hardening',
     linkLabel: 'github.com/lucidityflows/debian-ci-hardening',
   },
-  {
-    id: 'security-monitoring-suite',
-    title: 'Persistent Threat Detection & Forensic Evidence Suite',
-    subtitle: '14-Domain Security Telemetry & Offline Incident Response Kit',
-    category: 'Incident Response & Infrastructure Hardening',
-    status: 'Reference Implementation',
-    summary:
-      'End-to-end host and network security monitoring infrastructure featuring 14 specialized detection modules (firmware integrity, memory dump analysis, certificate monitoring, exfiltration detection, and behavioral analysis) paired with automated forensic evidence collection.',
-    architectureHighlights: [
-      'Air-gapped offline package builder for rapid deployment into isolated incident-response environments.',
-      'Centralized VictoriaLogs + Rsyslog aggregation pipeline with real-time terminal dashboarding and chain-of-custody evidence packaging.',
-    ],
-    techStack: ['Bash / POSIX Systems', 'VictoriaLogs', 'Rsyslog', 'Memory & Firmware Forensics', 'Network IDS'],
-    link: 'https://github.com/lucidityflows',
-    linkLabel: 'github.com/lucidityflows',
-  },
 ];
