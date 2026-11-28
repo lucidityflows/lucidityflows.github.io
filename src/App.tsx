@@ -10,7 +10,6 @@ import {
   AUTHOR_PROFILE,
   OTHER_PROJECTS,
   VERICHRON_PUBLICATIONS,
-  CAREER_BACKGROUND,
   EDUCATION_SUMMARY,
 } from './data/whitepaperData';
 import { RecoverWhitepaper } from './components/RecoverWhitepaper';
@@ -151,8 +150,8 @@ export function App() {
               </div>
             </section>
 
-            {/* Professional & Academic Background (Establishes Engineering Credibility in < 1 Minute) */}
-            <section className="space-y-5 pt-2">
+            {/* Professional & Academic Background (Concise Paragraph Summary) */}
+            <section className="space-y-3 pt-2">
               <div className="border-b border-stone-200 pb-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
                 <div>
                   <div className="text-xs font-mono uppercase tracking-wider text-stone-500">
@@ -167,31 +166,14 @@ export function App() {
                 </span>
               </div>
 
-              <p className="text-sm text-stone-600 leading-relaxed max-w-3xl">
-                {AUTHOR_PROFILE.executiveBio}
+              <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-3xl">
+                6+ years of professional software engineering experience building high-compliance SaaS, cryptographic key-management interfaces, and data-intensive distributed systems across enterprise, government, and startup environments—having worked throughout my career with organizations such as{' '}
+                <strong className="text-stone-900 font-medium">Tata Consultancy Services (contracted to Apple)</strong>,{' '}
+                <strong className="text-stone-900 font-medium">Futurex</strong>,{' '}
+                <strong className="text-stone-900 font-medium">KNOWiNK</strong>,{' '}
+                <strong className="text-stone-900 font-medium">DoorCast</strong>, and{' '}
+                <strong className="text-stone-900 font-medium">Texas Sports Academy</strong>.
               </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {CAREER_BACKGROUND.map((job) => (
-                  <div
-                    key={`${job.company}-${job.period}`}
-                    className="rounded-xl border border-stone-200 bg-white p-4 space-y-1.5 shadow-2xs"
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-stone-900">{job.company}</h3>
-                      <span className="text-[11px] font-mono text-stone-500 shrink-0">
-                        {job.period}
-                      </span>
-                    </div>
-                    <div className="text-xs font-medium text-stone-600">
-                      {job.role} • {job.location}
-                    </div>
-                    <p className="text-xs text-stone-600 leading-relaxed pt-1">
-                      {job.summary}
-                    </p>
-                  </div>
-                ))}
-              </div>
             </section>
 
             {/* Featured Monograph Invitation Card (Clean, Approachable Editorial Style) */}

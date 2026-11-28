@@ -171,7 +171,7 @@ export const AUTHOR_PROFILE = {
   tagline:
     'Software Engineer & Lead Systems Architect building deterministic, evidence-grade systems across digital forensics, regulated enterprise SaaS, and security infrastructure.',
   executiveBio:
-    'Software Architect and Engineer with 5+ years of experience building high-compliance SaaS, cryptographic key-management interfaces, and data-intensive distributed systems for government (KNOWiNK), enterprise (Apple via TCS, Futurex), and startup teams. Currently Founder & Lead Systems Architect at Verichron Inc.',
+    '6+ years of professional software engineering experience building high-compliance SaaS, cryptographic key-management interfaces, and data-intensive distributed systems across enterprise, government, and startup environments—having worked throughout my career with organizations such as Tata Consultancy Services (contracted to Apple), Futurex, KNOWiNK, DoorCast, and Texas Sports Academy.',
 };
 
 export const RECOVER_METRICS = [

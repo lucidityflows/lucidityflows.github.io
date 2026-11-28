@@ -7,7 +7,7 @@ Source repository for **[https://lucidityflows.github.io](https://lucidityflows.
 ## Purpose & Contents
 
 1. **Professional Background & Current Work**:
-   - Overview of 5+ years of software engineering and architecture experience across regulated government systems (**KNOWiNK**), enterprise cryptographic key management (**Futurex**), enterprise analytics (**Apple** via Tata Consultancy Services), and **Verichron Inc.**
+   - Overview of 6+ years of software engineering and architecture experience across organizations such as **Tata Consultancy Services (contracted to Apple)**, **Futurex**, **KNOWiNK**, **DoorCast**, **Texas Sports Academy**, and **Verichron Inc.**
    - Links to the three technical publications for our flagship commercial product, **[Verichron](https://verichroninc.com)** (an air-gapped iOS digital forensics workbench):
      - *[Verichron: Provenance With Privacy](https://verichroninc.com/white-paper)*
      - *[Verichron: Implementation Mechanics](https://verichroninc.com/implementation-mechanics)*
