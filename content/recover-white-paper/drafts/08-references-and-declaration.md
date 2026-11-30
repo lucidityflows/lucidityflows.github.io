@@ -1,0 +1,27 @@
+## References
+
+**Law and regulation** (cited as design inputs only; see "About this paper"):
+
+1. Fair Debt Collection Practices Act, 15 U.S.C. §1692 et seq., in particular §1692c (communication in connection with debt collection).
+2. Consumer Financial Protection Bureau, Regulation F, 12 CFR Part 1006, in particular §1006.14 (harassing, oppressive or abusive conduct; call frequency).
+3. Massachusetts debt collection regulations, 940 CMR 7.00, in particular 7.04 (contact with debtors).
+
+**Design**
+
+4. Evans, E. *Domain-Driven Design: Tackling Complexity in the Heart of Software.* Addison-Wesley, 2003.
+
+**Repository** (at commit `796a595`)
+
+5. [`STATUS.md`](STATUS.md): the status register for this paper.
+6. [`docs/`](../): the original design documents. They describe intended designs, some of which were not built; the register says which.
+
+## Declaration of AI assistance
+
+Claude, an AI model made by Anthropic, assisted in drafting and editing this paper and in checking its claims against Recover's source code. Every statement was reviewed and approved by Robert Torres, who is responsible for its content. The status of each claim is recorded in [`STATUS.md`](STATUS.md) as checked against commit `796a595`.
+
+---
+
+*Notes for review (delete before publishing):*
+- *Reference 3: the code cites "940 CMR 7.00" for the two-calls-in-seven-days rule; the specific provision is 940 CMR 7.04(1)(f). Worth confirming.*
+- *Reference 4 is optional. Keep it only if you want to anchor "bounded context" for non-DDD readers.*
+- *Reference 6's relative link assumes the paper lives at `docs/white-paper/`.*

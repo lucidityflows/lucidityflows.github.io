@@ -1,0 +1,20 @@
+## 7. Why it stopped
+
+I founded Verichron Inc. in January 2026 to take Recover to market. By then voice and audit were being built, and the cost of running Recover as a business, rather than building it, had become clear.
+
+Running it meant:
+
+- keeping a live environment running that could be shown to agencies;
+- before any agency's data went in, separate QA, staging and production environments, because records that must not change had to be proven in each;
+- cloud resources provisioned automatically for each agency, which the audit archive depended on (section 3.4).
+
+Selling it meant:
+
+- going to the industry's conferences to meet agencies, one connection at a time, because agencies buy from people they know;
+- staying present in that market for a long time, while the product kept changing to fit what prospective customers needed.
+
+Recover was close to ready for a pilot. A pilot needed money and connections it did not have. The system was too large to hand to employees before a pilot had shown it worked, and I did not want to give my working life to that one product.
+
+So Recover stopped there, before launch. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
+
+What Recover left behind was a way of working: state each claim with its evidence, and state what was not built as plainly as what was.

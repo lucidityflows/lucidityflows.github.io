@@ -1,0 +1,31 @@
+## 5. What was built
+
+The status register, [`STATUS.md`](STATUS.md), lists 66 claims about Recover, each with its status and the files that show it. It was checked against the source code at commit `796a595`, not against the design documents in the repository, which in places describe more than was built.
+
+The register uses five statuses:
+
+- **Implemented:** the code does what the row says.
+- **Partial:** some of it is real, and the row says what is missing.
+- **Designed only:** described in the design documents, with no working code.
+- **Not built:** neither.
+- **Not measured:** a quantity no one has measured.
+
+| Area | Implemented | Partial | Designed only | Not built | Not measured |
+|---|---|---|---|---|---|
+| Structure and infrastructure | 7 | 6 | – | 2 | – |
+| Ledger, operations and automation | 5 | 4 | – | 1 | – |
+| Identity and the consumer view | 3 | 3 | 2 | 1 | 1 |
+| Contact rules | 2 | 5 | 1 | 4 | – |
+| Audit log | 3 | 3 | 3 | 1 | – |
+| Creditor records | 4 | – | 1 | – | – |
+| Management interface | 2 | 2 | – | – | – |
+| **Total** | **26** | **23** | **7** | **9** | **1** |
+
+The pattern follows the order of the work. Identity, the ledger, consumers, payments, email and SMS dispatch, and creditor matching were built first and are the most complete. Voice and audit were the last two contexts started, and most of what is designed but not built is there.
+
+A register like this was not part of how Recover was built. The design documents were written ahead of the code and never marked to show what had caught up. Section 6 returns to that.
+
+---
+
+*Notes for review (delete before publishing):*
+- *Counts are from the review copy of the register and will change if D-01 to D-05 are fixed. I'll recount when you decide.*
