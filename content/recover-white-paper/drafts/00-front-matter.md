@@ -2,7 +2,7 @@
 
 *An earlier Verichron Inc. project, built and not taken to market*
 
-Robert Torres · Architecture retrospective · Draft 0.1 · ⟦TBD: date⟧
+Robert Torres · Architecture retrospective · Draft 0.2 · ⟦TBD: date⟧
 Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover) at commit [`796a595`](https://github.com/lucidityflows/verichron-recover/commit/796a5954522b0c9ac19bdc728ba1ca38fb300325). The repository was published as that single commit on 28 November 2026; its code reflects work through May 2026.
 
 ---

@@ -2,9 +2,9 @@
 
 **Law and regulation** (cited as design inputs only; see "About this paper"):
 
-1. Fair Debt Collection Practices Act, 15 U.S.C. §1692 et seq., in particular §1692c (communication in connection with debt collection) and §1692g (validation of debts).
-2. Consumer Financial Protection Bureau, Regulation F, 12 CFR Part 1006, in particular §1006.14 (harassing, oppressive or abusive conduct; call frequency).
-3. Massachusetts debt collection regulations, 940 CMR 7.00, in particular 7.04 (contact with debtors).
+1. Fair Debt Collection Practices Act, 15 U.S.C. §1692 et seq., in particular [§1692c](https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap41-subchapV-sec1692c.htm) (communication in connection with debt collection) and [§1692g](https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap41-subchapV-sec1692g.htm) (validation of debts).
+2. Consumer Financial Protection Bureau, Regulation F, 12 CFR Part 1006, in particular [§1006.14](https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.14) (harassing, oppressive or abusive conduct; call frequency).
+3. Massachusetts Attorney General, [940 CMR 7.00, Debt Collection Regulations](https://www.mass.gov/doc/940-cmr-7-debt-collection-regulations/download), in particular 7.04(1)(f) (frequency of telephone communications).
 
 **Design**
 

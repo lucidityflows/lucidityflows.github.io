@@ -26,9 +26,27 @@ A shared guard checks the agency named in each request against the token. A pers
 
 The consumer's cross-agency list is served from a Redis read model in the debts context. It keeps a sorted set of debt identifiers for each consumer and agency, and a summary of each debt. It is updated from events when a consumer's identity is linked to a user and when a debt is created (R-31, R-32).
 
+```mermaid
+flowchart LR
+  subgraph Tokens["Token contexts (api-users)"]
+    P["Platform user<br/>operates Recover"]
+    O["Organization user<br/>one agency"]
+    C["Consumer<br/>every agency holding<br/>one of their debts"]
+  end
+  G{{"Organization-context guard<br/>every request, every service"}}
+  P -->|"ops routes, with audit context"| G
+  O --> G
+  C --> G
+  G -->|"agency A only"| A[("Agency A's data<br/>in each context")]
+  G -->|"agency B only"| B[("Agency B's data<br/>in each context")]
+  G -->|"own debts only"| R[("Consumer read model<br/>Redis, debts context")]
+  E["Events: identity linked,<br/>debt created"] --> R
+```
+*Figure 1. Three kinds of identity. Staff tokens are fenced to one agency; the consumer's view across agencies is served from a projection built only from events.*
+
 **Considered instead.** Querying each agency's data on every request, through the services that own it. This keeps one source of truth, at the cost of a fan-out on every page load of the consumer portal.
 
-**What followed.** The cross-agency view is a product decision, not a legal requirement, and it is the one place where the system deliberately reads across agencies. Keeping it in a projection, built only for the consumer and only from events, means no agency-facing query ever crosses that line. The read model is incomplete: updates and removals are written but not called, and reads fall back to PostgreSQL (R-32). No latency figure is claimed. ⟦TBD: either a measured result, with method, or "it was not benchmarked" (R-33).⟧
+**What followed.** The cross-agency view is a product decision, not a legal requirement, and it is the one place where the system deliberately reads across agencies. Keeping it in a projection, built only for the consumer and only from events, means no agency-facing query ever crosses that line. The read model is incomplete: updates and removals are written but not called, and reads fall back to PostgreSQL (R-32). No latency figure is claimed: the read model was not benchmarked (R-33).
 
 ### 4.3 Contact rules checked at the moment of sending
 
@@ -41,7 +59,7 @@ The rules that run today are:
 - **Permitted contact window:** 8:00 to 21:00 in the consumer's time zone, on every channel (R-41).
 - **Frequency:** no more than seven contacts in seven days, and a daily limit that defaults to three (R-42). This counts contacts on every channel, across all of a consumer's debts, which is stricter than Regulation F's presumption.
 - **Stop requests:** a general do-not-contact flag, and opt-out by channel (R-43).
-- **State limits:** Massachusetts, which allows two calls in seven days (R-44).
+- **State limits:** Massachusetts only: no more than two calls in seven days (R-44). The regulation it follows, 940 CMR 7.04(1)(f), also counts text and recorded messages, sets a separate 30-day limit for numbers other than personal ones, and applies to each debt. Recover modeled only calls to a personal number, counted across all of a consumer's debts.
 
 **Considered instead.** Checking in the collector's interface: disabling the call or send button when a rule would be broken. That is useful as a warning, but it is not a control. Anything that reaches the server by another path skips it.
 
@@ -90,7 +108,7 @@ Scores of 40 and above, in three bands (95 and above, 70 to 94, 40 to 69), creat
 
 **Considered instead.** Automatic merging above a high score. This saves work, but it lets a model change financial records without a person seeing it.
 
-**What followed.** The model only proposes, and a person decides. The score decides how a conflict is presented, not whether a person sees it. The screen for bulk-approving high-confidence matches was designed, but runs on sample data (R-62).
+**What followed.** The model only proposes, and a person decides. The score decides how a conflict is presented, not whether a person sees it. The screen for bulk-approving high-scoring matches was designed, but runs on sample data (R-62).
 
 ---
 

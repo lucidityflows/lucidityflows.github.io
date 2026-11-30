@@ -2,7 +2,7 @@
 
 *An earlier Verichron Inc. project, built and not taken to market*
 
-Robert Torres · Architecture retrospective · Draft 0.1 · ⟦TBD: date⟧
+Robert Torres · Architecture retrospective · Draft 0.2 · ⟦TBD: date⟧
 Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover) at commit [`796a595`](https://github.com/lucidityflows/verichron-recover/commit/796a5954522b0c9ac19bdc728ba1ca38fb300325). The repository was published as that single commit on 28 November 2026; its code reflects work through May 2026.
 
 ---
@@ -121,9 +121,27 @@ A shared guard checks the agency named in each request against the token. A pers
 
 The consumer's cross-agency list is served from a Redis read model in the debts context. It keeps a sorted set of debt identifiers for each consumer and agency, and a summary of each debt. It is updated from events when a consumer's identity is linked to a user and when a debt is created (R-31, R-32).
 
+```mermaid
+flowchart LR
+  subgraph Tokens["Token contexts (api-users)"]
+    P["Platform user<br/>operates Recover"]
+    O["Organization user<br/>one agency"]
+    C["Consumer<br/>every agency holding<br/>one of their debts"]
+  end
+  G{{"Organization-context guard<br/>every request, every service"}}
+  P -->|"ops routes, with audit context"| G
+  O --> G
+  C --> G
+  G -->|"agency A only"| A[("Agency A's data<br/>in each context")]
+  G -->|"agency B only"| B[("Agency B's data<br/>in each context")]
+  G -->|"own debts only"| R[("Consumer read model<br/>Redis, debts context")]
+  E["Events: identity linked,<br/>debt created"] --> R
+```
+*Figure 1. Three kinds of identity. Staff tokens are fenced to one agency; the consumer's view across agencies is served from a projection built only from events.*
+
 **Considered instead.** Querying each agency's data on every request, through the services that own it. This keeps one source of truth, at the cost of a fan-out on every page load of the consumer portal.
 
-**What followed.** The cross-agency view is a product decision, not a legal requirement, and it is the one place where the system deliberately reads across agencies. Keeping it in a projection, built only for the consumer and only from events, means no agency-facing query ever crosses that line. The read model is incomplete: updates and removals are written but not called, and reads fall back to PostgreSQL (R-32). No latency figure is claimed. ⟦TBD: either a measured result, with method, or "it was not benchmarked" (R-33).⟧
+**What followed.** The cross-agency view is a product decision, not a legal requirement, and it is the one place where the system deliberately reads across agencies. Keeping it in a projection, built only for the consumer and only from events, means no agency-facing query ever crosses that line. The read model is incomplete: updates and removals are written but not called, and reads fall back to PostgreSQL (R-32). No latency figure is claimed: the read model was not benchmarked (R-33).
 
 ### 4.3 Contact rules checked at the moment of sending
 
@@ -136,7 +154,7 @@ The rules that run today are:
 - **Permitted contact window:** 8:00 to 21:00 in the consumer's time zone, on every channel (R-41).
 - **Frequency:** no more than seven contacts in seven days, and a daily limit that defaults to three (R-42). This counts contacts on every channel, across all of a consumer's debts, which is stricter than Regulation F's presumption.
 - **Stop requests:** a general do-not-contact flag, and opt-out by channel (R-43).
-- **State limits:** Massachusetts, which allows two calls in seven days (R-44).
+- **State limits:** Massachusetts only: no more than two calls in seven days (R-44). The regulation it follows, 940 CMR 7.04(1)(f), also counts text and recorded messages, sets a separate 30-day limit for numbers other than personal ones, and applies to each debt. Recover modeled only calls to a personal number, counted across all of a consumer's debts.
 
 **Considered instead.** Checking in the collector's interface: disabling the call or send button when a rule would be broken. That is useful as a warning, but it is not a control. Anything that reaches the server by another path skips it.
 
@@ -185,7 +203,7 @@ Scores of 40 and above, in three bands (95 and above, 70 to 94, 40 to 69), creat
 
 **Considered instead.** Automatic merging above a high score. This saves work, but it lets a model change financial records without a person seeing it.
 
-**What followed.** The model only proposes, and a person decides. The score decides how a conflict is presented, not whether a person sees it. The screen for bulk-approving high-confidence matches was designed, but runs on sample data (R-62).
+**What followed.** The model only proposes, and a person decides. The score decides how a conflict is presented, not whether a person sees it. The screen for bulk-approving high-scoring matches was designed, but runs on sample data (R-62).
 
 ## 5. Five audiences, six front ends
 
@@ -241,6 +259,19 @@ Recover is a single repository managed as a PNPM workspace. It holds:
 **Contracts.** Each event has a TypeScript type in a shared package, and most subscribers validate incoming messages against a class-validator schema of their own; the analytics orchestrators and the real-time bridge do not (R-04). Each service but one generates an OpenAPI description. Five of the six front ends use clients generated from those descriptions with Orval, so a change to an endpoint becomes a compile error in the front end that uses it; the consumer portal, deferred past the pilot, barely does yet (R-03). This answered constraint 5 better than anything else in the design.
 
 **Messaging.** Events travel over Google Cloud Pub/Sub (R-05). The orchestrator sends a request over Pub/Sub with a correlation identifier and waits up to 30 seconds for the reply. The service that answers gathers its data from other contexts over internal HTTP calls signed with HMAC-SHA256 (R-08, R-09). This machinery worked: events published by one context were received, validated and acted on by others in the staging deployment, and journey tests check that they arrive. Messages carry no ordering keys and there are no dead-letter topics (R-06). Only the audit context discards duplicate events (R-07).
+
+```mermaid
+flowchart LR
+  Ctx["Each context publishes<br/>its domain events"] --> PS(("GCP Pub/Sub"))
+  PS --> Au["audits<br/>hash-linked log"]
+  PS --> Sub["subscribing contexts<br/>validate and act"]
+  Col["collectors"] -->|"step 1: request + correlation ID"| PS
+  PS -->|"step 2"| An["analytics orchestrator"]
+  An -->|"step 3: signed internal HTTP"| Own["debtors, debts,<br/>transactions, communications"]
+  An -->|"step 4: reply"| PS
+  PS -->|"step 5: reply"| Col
+```
+*Figure 2. Events and request-and-reply. Contexts publish facts; the audit context and other subscribers act on them. A view that needs several contexts is requested over Pub/Sub and assembled by an analytics orchestrator.*
 
 **Routes.** Routes fall into four classes: public, tenant and consumer, platform operations, and internal. The last work done on Recover was a refactor to this scheme: shorter routes built around the organization, with permissions in the route structure, platform operations kept apart from tenant routes, and routing automated through GCP so that it could be proven in staging and kept simple to maintain in production. It was done before any agency signed on, because routes are cheap to change before tenants depend on them and expensive afterwards. The load balancer serves only the first three classes. Access to internal routes moved with the refactor from the application to GCP's own controls (K-01).
 
@@ -345,9 +376,9 @@ What Recover left behind was a way of working: state each claim with its evidenc
 
 **Law and regulation** (cited as design inputs only; see "About this paper"):
 
-1. Fair Debt Collection Practices Act, 15 U.S.C. §1692 et seq., in particular §1692c (communication in connection with debt collection) and §1692g (validation of debts).
-2. Consumer Financial Protection Bureau, Regulation F, 12 CFR Part 1006, in particular §1006.14 (harassing, oppressive or abusive conduct; call frequency).
-3. Massachusetts debt collection regulations, 940 CMR 7.00, in particular 7.04 (contact with debtors).
+1. Fair Debt Collection Practices Act, 15 U.S.C. §1692 et seq., in particular [§1692c](https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap41-subchapV-sec1692c.htm) (communication in connection with debt collection) and [§1692g](https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap41-subchapV-sec1692g.htm) (validation of debts).
+2. Consumer Financial Protection Bureau, Regulation F, 12 CFR Part 1006, in particular [§1006.14](https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.14) (harassing, oppressive or abusive conduct; call frequency).
+3. Massachusetts Attorney General, [940 CMR 7.00, Debt Collection Regulations](https://www.mass.gov/doc/940-cmr-7-debt-collection-regulations/download), in particular 7.04(1)(f) (frequency of telephone communications).
 
 **Design**
 

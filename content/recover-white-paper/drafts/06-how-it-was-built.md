@@ -12,6 +12,19 @@ Recover is a single repository managed as a PNPM workspace. It holds:
 
 **Messaging.** Events travel over Google Cloud Pub/Sub (R-05). The orchestrator sends a request over Pub/Sub with a correlation identifier and waits up to 30 seconds for the reply. The service that answers gathers its data from other contexts over internal HTTP calls signed with HMAC-SHA256 (R-08, R-09). This machinery worked: events published by one context were received, validated and acted on by others in the staging deployment, and journey tests check that they arrive. Messages carry no ordering keys and there are no dead-letter topics (R-06). Only the audit context discards duplicate events (R-07).
 
+```mermaid
+flowchart LR
+  Ctx["Each context publishes<br/>its domain events"] --> PS(("GCP Pub/Sub"))
+  PS --> Au["audits<br/>hash-linked log"]
+  PS --> Sub["subscribing contexts<br/>validate and act"]
+  Col["collectors"] -->|"step 1: request + correlation ID"| PS
+  PS -->|"step 2"| An["analytics orchestrator"]
+  An -->|"step 3: signed internal HTTP"| Own["debtors, debts,<br/>transactions, communications"]
+  An -->|"step 4: reply"| PS
+  PS -->|"step 5: reply"| Col
+```
+*Figure 2. Events and request-and-reply. Contexts publish facts; the audit context and other subscribers act on them. A view that needs several contexts is requested over Pub/Sub and assembled by an analytics orchestrator.*
+
 **Routes.** Routes fall into four classes: public, tenant and consumer, platform operations, and internal. The last work done on Recover was a refactor to this scheme: shorter routes built around the organization, with permissions in the route structure, platform operations kept apart from tenant routes, and routing automated through GCP so that it could be proven in staging and kept simple to maintain in production. It was done before any agency signed on, because routes are cheap to change before tenants depend on them and expensive afterwards. The load balancer serves only the first three classes. Access to internal routes moved with the refactor from the application to GCP's own controls (K-01).
 
 **Integrations.** Card payments use the Stripe SDK, with idempotency keys and verified webhooks (R-25). Voice uses Twilio for browser calling and click-to-call (R-38, R-39). Both were designed to run on each agency's own account, so that payments would go straight to the agency and Recover would never hold its money. Each agency's settings hold its Stripe and Twilio keys, and the voice context stores its Twilio configuration per agency; the Stripe gateway still uses one platform key (R-79). Email goes through SendGrid. Creditor matching uses Vertex AI, with a deterministic fallback (R-59, R-61).
