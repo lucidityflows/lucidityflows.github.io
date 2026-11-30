@@ -1,24 +1,25 @@
 import React, { useMemo } from 'react';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { marked } from 'marked';
-import briefMarkdown from '../../content/recover-white-paper/RECOVER-IN-BRIEF.md?raw';
+import paperMarkdown from '../../content/recover-white-paper/RECOVER.md?raw';
 import { AUTHOR_PROFILE } from '../data/whitepaperData';
 
 interface RecoverSummaryProps {
   onBackHome?: () => void;
 }
 
-const FULL_PAPER_PDF = './recover-white-paper.pdf';
-const FULL_PAPER_GITHUB =
+const WHITE_PAPER_PDF = './recover-white-paper.pdf';
+const TECHNICAL_PAPER_PDF = './recover-technical-paper.pdf';
+const TECHNICAL_PAPER_GITHUB =
   'https://github.com/lucidityflows/lucidityflows.github.io/blob/main/content/recover-white-paper/WHITE-PAPER.md';
 
 /**
- * The Recover page renders the short version of the paper from its Markdown source,
- * so the page and content/recover-white-paper/RECOVER-IN-BRIEF.md never drift apart.
+ * The Recover page renders the white paper from its Markdown source,
+ * so the page and content/recover-white-paper/RECOVER.md never drift apart.
  * The Markdown is a file in this repository, bundled at build time; it is not user input.
  */
 export const RecoverSummary: React.FC<RecoverSummaryProps> = ({ onBackHome }) => {
-  const html = useMemo(() => marked.parse(briefMarkdown, { async: false }) as string, []);
+  const html = useMemo(() => marked.parse(paperMarkdown, { async: false }) as string, []);
 
   return (
     <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
@@ -50,18 +51,24 @@ export const RecoverSummary: React.FC<RecoverSummaryProps> = ({ onBackHome }) =>
       <section className="rounded-xl bg-stone-100 border border-stone-200 p-6 no-print">
         <div className="flex flex-wrap gap-3">
           <a
-            href={FULL_PAPER_PDF}
+            href={TECHNICAL_PAPER_PDF}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium transition"
           >
-            <span>Read the full paper (PDF)</span>
+            <span>Technical paper (PDF)</span>
           </a>
           <a
-            href={FULL_PAPER_GITHUB}
+            href={WHITE_PAPER_PDF}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-xs font-medium text-stone-700 transition"
+          >
+            <span>This paper (PDF)</span>
+          </a>
+          <a
+            href={TECHNICAL_PAPER_GITHUB}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-xs font-mono text-stone-700 transition"
           >
-            <span>Read it on GitHub</span>
+            <span>Technical paper on GitHub</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>

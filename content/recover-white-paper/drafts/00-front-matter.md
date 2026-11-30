@@ -2,7 +2,7 @@
 
 *An earlier Verichron Inc. project, built and not taken to market*
 
-Robert Torres · Architecture retrospective · Version 1.0 · 30 November 2026
+Robert Torres · Technical paper · Version 1.0 · 30 November 2026
 
 Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover) at commit [`796a595`](https://github.com/lucidityflows/verichron-recover/commit/796a5954522b0c9ac19bdc728ba1ca38fb300325). The repository was published as that single commit on 28 November 2026; its code reflects development through 9 March 2026.
 
@@ -16,7 +16,7 @@ It was built in stages toward a pilot with three small agencies and never served
 
 ## About this paper
 
-This paper is for engineers and reviewers who want to understand how a system was reasoned about before they read its code. It describes Recover as it stands in its public repository, at the commit named above, and states each part's limit beside it. It is also a record. Recover was large, and much of its reasoning was never written down; this paper sets it down, so that it no longer depends on anyone's memory, including mine.
+This paper is the technical companion to *[Recover](https://lucidityflows.github.io/recover-white-paper.pdf)*, which tells the story for general readers. It is for engineers and reviewers who want to understand how a system was reasoned about before they read its code. It describes Recover as it stands in its public repository, at the commit named above, and states each part's limit beside it. It is also a record. Recover was large, and much of its reasoning was never written down; this paper sets it down, so that it no longer depends on anyone's memory, including mine.
 
 It is not a product description, and it is not a compliance opinion. Regulations are cited as inputs to the design. Nothing here says that Recover, or any part of it, satisfies a regulation. That would be a finding for a regulator or a court, and Recover was never examined by either.
 
