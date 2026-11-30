@@ -15,6 +15,55 @@
   }
 }
 
+@layer components {
+  .recover-brief {
+    color: #44403c;
+    line-height: 1.75;
+  }
+  .recover-brief h1 {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    color: #1c1917;
+    margin-bottom: 0.5rem;
+  }
+  .recover-brief h1 + p em {
+    color: #78716c;
+    font-size: 1.05rem;
+  }
+  .recover-brief h2 {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 1.5rem;
+    color: #1c1917;
+    margin: 2.5rem 0 0.75rem;
+  }
+  .recover-brief p {
+    margin: 0 0 1rem;
+  }
+  .recover-brief hr {
+    border: 0;
+    border-top: 1px solid #e7e5e4;
+    margin: 1.5rem 0 0.5rem;
+  }
+  .recover-brief ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 0 0 1rem;
+  }
+  .recover-brief li {
+    margin: 0.35rem 0;
+  }
+  .recover-brief strong {
+    color: #1c1917;
+    font-weight: 600;
+  }
+  .recover-brief a {
+    color: #1c1917;
+    text-decoration: underline;
+    text-decoration-color: #a8a29e;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

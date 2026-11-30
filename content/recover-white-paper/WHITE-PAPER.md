@@ -12,7 +12,7 @@ Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/v
 
 Recover is a multi-tenant platform for agencies that collect consumer debt, with a self-service portal for the consumers themselves. It began with a consumer's frustration: in 2022 and 2023, few agencies let a person see the history of their own debt without a phone call. It was built around three problems: contact rules checked only after the contact has been made, operational work written onto the financial record, and a consumer's debts spread across agencies that must not see each other's data. Its answer was a set of bounded contexts, each owning its own data and learning about the others through events. Contact rules are checked on the server at the moment a message is sent, and selected events are kept in a per-entity, hash-linked audit log. Six front ends sit on top: a shared sign-in, and one for each of five audiences.
 
-Recover was built in stages toward a pilot with agency staff: managers and collectors. The parts shown working in a seeded staging environment are identity and isolation across agencies with different roles and permissions, events between contexts, analytics assembled across services, and 29 end-to-end journey tests that run the whole stack. Voice and payments were designed to run on each agency's own accounts, and the audit archive, which wrote to local files, had yet to move to Cloud Storage; all three were unfinished. The consumer portal was planned for after the pilot. Recover never served a customer. This paper explains five design decisions and the front ends built on them, points to the code most worth reading, records what was built, what was deferred and what was unfinished, and says what I would do differently.
+It was built in stages toward a pilot with three small agencies and never served a customer. Identity across agencies, events between contexts, analytics assembled across services and end-to-end tests of the whole system worked in staging; voice, payments on each agency's own accounts and the audit archive were unfinished, and the consumer portal was deferred. This paper explains the design decisions and the front ends built on them, points to the code most worth reading, records the status of every claim, and says what I would do differently.
 
 ## About this paper
 
@@ -20,9 +20,7 @@ This paper is for engineers and reviewers who want to understand how a system wa
 
 It is not a product description, and it is not a compliance opinion. Regulations are cited as inputs to the design. Nothing here says that Recover, or any part of it, satisfies a regulation. That would be a finding for a regulator or a court, and Recover was never examined by either.
 
-Recover began as software for a collection agency of my own, planned from February 2025; the software moved from design to development in June 2025. After its design turned to serving many agencies, I founded Verichron Inc. in January 2026 to bring it to market as a software product, and then decided not to (section 10). Verichron Inc.'s product today is Verichron, a forensic tool begun in July 2026. The repository keeps the `verichron-` prefix; this paper calls the system Recover. The paper says "consumer" for the person who owes a debt. The code says "debtor" (`api-debtors`, `DEBTOR_USER`), which is the industry's term.
-
-**About the repository.** The public repository is a cleaned copy of a private organization repository. Details specific to the deployment were removed before publication: project identifiers, domains, credentials and access settings. Statuses in the register describe the final private code, as of 9 March 2026; where the public copy differs, the register row says so. When the repository was published, it was brought up to date so its continuous integration passes; the register's last section lists those changes. The deployment itself is recorded in the private history: staging went up on GCP on 13 January 2026, continuous deployment to Cloud Run followed from 20 January, and the load balancer and routing work continued into March.
+The repository keeps the `verichron-` prefix; this paper calls the system Recover, and says "consumer" where the code says "debtor". The repository is a cleaned copy of a private one; the last section explains what that means for the evidence.
 
 Section 8 summarizes what was built. Every claim in this paper has a row in the status register that accompanies it, [`STATUS.md`](STATUS.md), with the files that show it. A claim with no row there is not made.
 
@@ -302,7 +300,7 @@ flowchart LR
 
 **Deployment.** Services ran on Google Cloud Run in a staging project, with Cloud SQL, Memorystore and Secret Manager, and the front ends were served from Cloud Storage (R-15). Staging went up on 13 January 2026, and continuous deployment followed from 20 January. A command in the operations tool scaled every service to zero between demonstrations. There is no production configuration.
 
-**Security notes at the snapshot.** Three findings in the code would have needed work before an agency's real data went in. Internal routes rely on GCP's controls alone: the application's own signature check exists but is bypassed on most of them, so there is one layer of defense where there could be two (K-01). That GCP configuration lived outside the repository, so this paper cannot verify it. Refresh tokens are not rotated or revocable, and the sign-in front end hands tokens to the others in the URL (K-04). And the key that encrypts Social Security numbers falls back to a development key when it is not configured (K-05).
+**Security notes.** Three findings would have needed work before an agency's real data went in: internal routes relied on GCP's controls alone, with the application's own check bypassed (K-01); refresh tokens were not rotated or revocable (K-04); and the key that encrypts Social Security numbers fell back to a development key when unset (K-05).
 
 ## 7. Reading the code
 
@@ -348,8 +346,6 @@ What is not implemented is not all of one kind. Some of it was **deferred**: pla
 
 The pattern follows the order of the work. Identity, the ledger, consumers, payments, email and SMS dispatch, creditor matching and the staff front ends were built first and are the most complete. The consumer portal's screens were built ahead of their connection to the services. Voice and audit were the last two contexts started, and most of what is designed but not built is there.
 
-A register like this was not part of how Recover was built. The design documents were written ahead of the code and never marked to show what had caught up. Section 9 returns to that.
-
 ## 9. What I would change
 
 Each item below names the decision it revisits.
@@ -374,27 +370,21 @@ Each item below names the decision it revisits.
 
 ## 10. Why it stopped
 
-I founded Verichron Inc. in January 2026 to take Recover to market. By then voice and audit were being built, and the cost of running Recover as a business, rather than building it, had become clear. The plan in section 2 assumed one shared system whose cost the first agency would cover. Running it properly raised that floor before any agency had paid.
+I founded Verichron Inc. in January 2026 to take Recover to market, and the cost of running it as a business, rather than building it, soon became clear. The plan in section 2 assumed one shared system whose cost the first agency would cover. Running it properly raised that floor before any agency had paid: separate QA, staging and production environments, because records that must not change had to be proven in each; cloud resources provisioned for each agency, which the audit archive needed; and services that could not sleep (section 9, item 3).
 
-Running it meant:
-
-- keeping a live environment running that could be shown to agencies;
-- before any agency's data went in, separate QA, staging and production environments, because records that must not change had to be proven in each, and proving the audit archive meant running real deployments that were expensive to keep up;
-- cloud resources provisioned automatically for each agency, which the audit archive depended on (section 4.4).
-
-Selling it meant:
-
-- going to the industry's conferences to meet agencies, one connection at a time, because agencies buy from people they know;
-- staying present in that market for a long time, while the product kept changing to fit what prospective customers needed;
-- for the enterprise agencies the strategy aimed at, a SOC 2 audit, which costs far more than I had planned for.
+Selling it was slower and costlier than planned. Agencies buy from people they know, which meant conferences and a long presence in the market while the product kept changing to fit what prospective customers needed. The enterprise agencies the strategy aimed at would also expect a SOC 2 audit, which costs far more than I had planned for.
 
 The market was also moving. The automated agency I had first imagined turned out to exist already, in a form I had not pictured: collections driven by AI, with voice agents placing the calls, and with established companies there first. The rules for AI in collections had not yet been settled. That left the engineering, and the price, as Recover's real advantage, and both depended on winning a first customer.
 
-Recover was being built toward a pilot with agency staff. Before one could start, voice, bankruptcy handling and payment reconciliation had to be finished, and an agency's own Twilio and Stripe accounts connected. A pilot also needed money and connections Recover did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 9). And I did not want to give my working life to that one product.
+Before a pilot could start, voice, bankruptcy handling and payment reconciliation had to be finished, and an agency's own Twilio and Stripe accounts connected; a pilot also needed money and connections Recover did not have. The system was too large to hand to employees before a pilot had proved it, and too large for me to hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 9). And I did not want to give my working life to one product.
 
-So Recover stopped there, before launch. Development ended in March 2026, and I shut its environments down in May. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support, and that needs no cloud infrastructure to sell. Cloud infrastructure looks easy when an employer pays for it; for a founder working alone, it was a bigger barrier than I had expected.
+So Recover stopped before launch. Development ended in March 2026, and I shut its environments down in May. In July 2026 I began the prototype that became Verichron: a product one person can build, sell and support, with no cloud infrastructure to pay for before a customer does. Cloud infrastructure looks easy when an employer pays for it; for a founder working alone, it was a bigger barrier than I expected.
 
 What Recover left behind was a way of working: state each claim with its evidence, and state what was not built as plainly as what was.
+
+## About the repository
+
+The public repository is a cleaned copy of a private organization repository. Details specific to the deployment were removed before publication: project identifiers, domains, credentials and access settings. Statuses in the register describe the final private code, as of 9 March 2026; where the public copy differs, the register row says so. When the repository was published, it was brought up to date so its continuous integration passes; the register's last section lists those changes. The deployment itself is recorded in the private history: staging went up on GCP on 13 January 2026, continuous deployment to Cloud Run followed from 20 January, and the load balancer and routing work continued into March.
 
 ## References
 

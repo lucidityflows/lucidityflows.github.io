@@ -1,3 +1,7 @@
+## About the repository
+
+The public repository is a cleaned copy of a private organization repository. Details specific to the deployment were removed before publication: project identifiers, domains, credentials and access settings. Statuses in the register describe the final private code, as of 9 March 2026; where the public copy differs, the register row says so. When the repository was published, it was brought up to date so its continuous integration passes; the register's last section lists those changes. The deployment itself is recorded in the private history: staging went up on GCP on 13 January 2026, continuous deployment to Cloud Run followed from 20 January, and the load balancer and routing work continued into March.
+
 ## References
 
 **Law and regulation** (cited as design inputs only; see "About this paper"):

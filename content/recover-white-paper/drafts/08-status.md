@@ -28,7 +28,7 @@ What is not implemented is not all of one kind. Some of it was **deferred**: pla
 
 The pattern follows the order of the work. Identity, the ledger, consumers, payments, email and SMS dispatch, creditor matching and the staff front ends were built first and are the most complete. The consumer portal's screens were built ahead of their connection to the services. Voice and audit were the last two contexts started, and most of what is designed but not built is there.
 
-A register like this was not part of how Recover was built. The design documents were written ahead of the code and never marked to show what had caught up. Section 9 returns to that.
+
 
 ---
 

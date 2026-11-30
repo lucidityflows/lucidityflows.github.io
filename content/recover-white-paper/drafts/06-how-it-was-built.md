@@ -35,7 +35,7 @@ flowchart LR
 
 **Deployment.** Services ran on Google Cloud Run in a staging project, with Cloud SQL, Memorystore and Secret Manager, and the front ends were served from Cloud Storage (R-15). Staging went up on 13 January 2026, and continuous deployment followed from 20 January. A command in the operations tool scaled every service to zero between demonstrations. There is no production configuration.
 
-**Security notes at the snapshot.** Three findings in the code would have needed work before an agency's real data went in. Internal routes rely on GCP's controls alone: the application's own signature check exists but is bypassed on most of them, so there is one layer of defense where there could be two (K-01). That GCP configuration lived outside the repository, so this paper cannot verify it. Refresh tokens are not rotated or revocable, and the sign-in front end hands tokens to the others in the URL (K-04). And the key that encrypts Social Security numbers falls back to a development key when it is not configured (K-05).
+**Security notes.** Three findings would have needed work before an agency's real data went in: internal routes relied on GCP's controls alone, with the application's own check bypassed (K-01); refresh tokens were not rotated or revocable (K-04); and the key that encrypts Social Security numbers fell back to a development key when unset (K-05).
 
 ---
 

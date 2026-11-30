@@ -192,7 +192,7 @@ export function App() {
                   Recover: a multi-tenant debt recovery platform
                 </h2>
                 <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-                  Before Verichron, I built Recover: 12 services organized as bounded contexts, a front end for each of its five audiences, identity across agencies with different roles and permissions, contact rules checked on the server at the moment of sending, and a hash-chained audit log built from domain events. It was being built in stages toward a pilot with agency staff when I decided not to launch it. The summary says what was built, what was partial and what was only designed.
+                  Before Verichron, I built Recover: 12 services organized as bounded contexts, a front end for each of its five audiences, identity across agencies with different roles and permissions, contact rules checked on the server at the moment of sending, and a hash-chained audit log built from domain events. It was being built toward a pilot with three small agencies when I decided not to launch it. A short account of why I built it, why it stopped and what it taught me, with the full technical paper behind it.
                 </p>
               </div>
 

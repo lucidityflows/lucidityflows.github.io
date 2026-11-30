@@ -4,7 +4,8 @@
 
 | File | What it is |
 |---|---|
-| [`WHITE-PAPER.md`](WHITE-PAPER.md) | The paper, assembled from `drafts/` without the review notes |
+| [`RECOVER-IN-BRIEF.md`](RECOVER-IN-BRIEF.md) | The short version, about 1,000 words; rendered as the Recover page on this site |
+| [`WHITE-PAPER.md`](WHITE-PAPER.md) | The full technical paper, assembled from `drafts/` without the review notes |
 | [`STATUS.md`](STATUS.md) | The status register: every claim the paper makes, checked against the code |
 | [`OUTLINE.md`](OUTLINE.md) | Section plan, style rules and open decisions |
 | [`drafts/`](drafts/) | One file per section, each ending with review notes |

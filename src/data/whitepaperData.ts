@@ -151,34 +151,6 @@ export const AUTHOR_PROFILE = {
     '6+ years of professional software engineering experience building high-compliance SaaS, cryptographic key-management interfaces, and data-intensive distributed systems across enterprise, government, and startup environments—having worked throughout my career with organizations such as Tata Consultancy Services (contracted to Apple), Futurex, KNOWiNK, DoorCast, and Texas Sports Academy.',
 };
 
-export interface RecoverStatusRow {
-  area: string;
-  implemented: number;
-  partial: number;
-  designedOnly: number;
-  notBuilt: number;
-}
-
-/**
- * Summary of the Recover status register, checked against the source code of
- * lucidityflows/verichron-recover at commit 796a595. Update with the register.
- */
-export const RECOVER_STATUS_COMMIT = '796a595';
-
-/** Date of the final code the register describes (the public copy was cleaned before publication). */
-export const RECOVER_FINAL_CODE_DATE = '9 March 2026';
-
-export const RECOVER_STATUS: RecoverStatusRow[] = [
-  { area: 'Structure and infrastructure', implemented: 9, partial: 7, designedOnly: 0, notBuilt: 2 },
-  { area: 'Ledger, operations and automation', implemented: 5, partial: 4, designedOnly: 0, notBuilt: 1 },
-  { area: 'Identity and the consumer view', implemented: 3, partial: 3, designedOnly: 2, notBuilt: 1 },
-  { area: 'Contact rules', implemented: 2, partial: 5, designedOnly: 1, notBuilt: 4 },
-  { area: 'Audit log', implemented: 5, partial: 3, designedOnly: 2, notBuilt: 1 },
-  { area: 'Creditor records', implemented: 4, partial: 0, designedOnly: 1, notBuilt: 0 },
-  { area: 'Management interface', implemented: 2, partial: 2, designedOnly: 0, notBuilt: 0 },
-  { area: 'Front ends', implemented: 5, partial: 4, designedOnly: 2, notBuilt: 0 },
-];
-
 export const OTHER_PROJECTS: EngineeringProject[] = [
   {
     id: 'verichron-forensics',
