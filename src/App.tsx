@@ -96,7 +96,7 @@ export function App() {
               </h1>
 
               <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-3xl">
-                I am the Founder of <strong className="text-stone-900 font-medium">Verichron Inc.</strong>, where our primary focus is preparing our flagship commercial product—<strong>Verichron</strong>, an air-gapped iOS digital forensics workbench—for initial release at{' '}
+                I am the Founder of <strong className="text-stone-900 font-medium">Verichron Inc.</strong>, where our primary focus is preparing our flagship commercial product—<strong>Verichron</strong>, an offline-by-design iOS digital forensics workbench—for its 1.0 release at{' '}
                 <a
                   href={AUTHOR_PROFILE.website}
                   target="_blank"
@@ -258,13 +258,13 @@ export function App() {
                   rel="noreferrer"
                   className="text-xs font-mono text-stone-600 hover:text-stone-900 inline-flex items-center gap-1"
                 >
-                  <span>Published on verichroninc.com</span>
+                  <span>verichroninc.com</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
 
               <p className="text-sm text-stone-600 leading-relaxed max-w-3xl">
-                Alongside the standalone <em>Verichron Recover</em> SaaS architecture archived on this site, I have authored a three-part technical white-paper series for our flagship iOS digital forensics workbench, <strong className="text-stone-900 font-medium">Verichron</strong>, published directly on the product site:
+                Alongside the standalone <em>Verichron Recover</em> SaaS architecture archived on this site, I have written a three-part technical paper series for our flagship iOS digital forensics workbench, <strong className="text-stone-900 font-medium">Verichron</strong>, on the product site:
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

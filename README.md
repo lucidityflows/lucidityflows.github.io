@@ -8,10 +8,10 @@ Source repository for **[https://lucidityflows.github.io](https://lucidityflows.
 
 1. **Professional Background & Current Work**:
    - Overview of 6+ years of software engineering and architecture experience across organizations such as **Tata Consultancy Services (contracted to Apple)**, **Futurex**, **KNOWiNK**, **DoorCast**, **Texas Sports Academy**, and **Verichron Inc.**
-   - Links to the three technical publications for our flagship commercial product, **[Verichron](https://verichroninc.com)** (an air-gapped iOS digital forensics workbench):
+   - Links to the three technical publications for our flagship commercial product, **[Verichron](https://verichroninc.com)** (an offline-by-design iOS digital forensics workbench):
      - *[Verichron: Provenance With Privacy](https://verichroninc.com/white-paper)*
      - *[Verichron: Implementation Mechanics](https://verichroninc.com/implementation-mechanics)*
-     - *[Verichron: Claims and Evidence (C-01 – C-72)](https://verichroninc.com/claims-and-evidence)*
+     - *[Verichron: Claims and Evidence](https://verichroninc.com/claims-and-evidence)*
 
 2. **Featured Architectural Monograph (`VR-ARC-2026-01`)**:
    - *Verichron Recover: Architecting a Multi-Tenant Enterprise FinTech SaaS with Proactive Regulatory Gating*.

@@ -52,13 +52,19 @@ export interface VerichronPublication {
   routeLabel: string;
 }
 
+/**
+ * Status line shown on every Verichron publication card.
+ * Change this one value when the papers are published with the Verichron 1.0 release.
+ */
+export const VERICHRON_PUBLICATION_STATUS = 'Draft for Verichron 1.0';
+
 export const VERICHRON_PUBLICATIONS: VerichronPublication[] = [
   {
     id: 'provenance-with-privacy',
     title: 'Verichron: Provenance With Privacy',
     subtitle:
       "The Verichron White Paper: how Verichron examines a logical iPhone backup on the user's own computer, what each of its results means, and where each result stops.",
-    version: 'Version 0.15',
+    version: VERICHRON_PUBLICATION_STATUS,
     roleInTrilogy: 'Part I • The Design & Argument',
     summary:
       "Sets out the five foundational principles—Offline by design, Backups first by choice, Nothing is overwritten, No verdicts, and The user's data stays the user's—alongside firmware-derived parsers verified against Apple's hash-checked IPSW restore archives and the three check outcomes (Indicator Found, No Indicator Found, Not Examined).",
@@ -70,7 +76,7 @@ export const VERICHRON_PUBLICATIONS: VerichronPublication[] = [
     title: 'Verichron: Implementation Mechanics',
     subtitle:
       'How each part of Verichron works, for readers who want to check the design described in Verichron: Provenance With Privacy.',
-    version: 'Version 0.3',
+    version: VERICHRON_PUBLICATION_STATUS,
     roleInTrilogy: 'Part II • Technical Mechanics',
     summary:
       'Details the four-way backup file accounting (Read, Inventoried, Not Read, Missing), the 30-vector attack-vector registry across seven groups, Seal 1 (original backup) and Seal 2 (working copy) custody chains, and deterministic SQLite/plist schema verification.',
@@ -82,10 +88,10 @@ export const VERICHRON_PUBLICATIONS: VerichronPublication[] = [
     title: 'Verichron: Claims and Evidence',
     subtitle:
       'Every product claim the Verichron White Paper and its Implementation Mechanics make, with its status and how it can be checked.',
-    version: 'Version 0.7',
-    roleInTrilogy: 'Part III • Verifiable Claims Register (C-01 – C-72)',
+    version: VERICHRON_PUBLICATION_STATUS,
+    roleInTrilogy: 'Part III • Claims Register',
     summary:
-      'An itemized register of 72 permanent product claims (C-01 to C-72), separating what is Shown today (by tests, full process traces, or measurements) from what is Not Yet Shown, alongside plain instructions on how an examiner can verify each claim independently.',
+      'An itemized register of every product claim the other two papers make, each with a permanent ID, separating what is Shown today (by tests, traces, measurements or the code as built) from what is Not Yet Shown, with instructions on how each claim can be checked independently.',
     url: 'https://verichroninc.com/claims-and-evidence',
     routeLabel: 'verichroninc.com/claims-and-evidence',
   },
@@ -103,10 +109,10 @@ export const CAREER_BACKGROUND: CareerRole[] = [
   {
     company: 'Verichron Inc.',
     role: 'Founder & Lead Systems Architect',
-    period: '2025 – Present (Inc. 2026)',
+    period: 'Jan 2026 – Present',
     location: 'Austin, TX',
     summary:
-      'Architecting Verichron, an offline-first, air-gapped iOS digital forensics workbench (Rust, TypeScript, PostgreSQL) with firmware-derived parsers validated against Apple restore artifacts and dual-seal chain-of-custody verification. Previously architected the 12-microservice Verichron Recover enterprise SaaS platform on GCP.',
+      'Founded to bring Recover, a multi-tenant debt recovery platform in development since June 2025, to market; chose not to launch. Since July 2026, building Verichron, an offline-by-design iOS digital forensics workbench (Rust, Tauri, local PostgreSQL) with firmware-derived parsers and sealed, verifiable evidence handling.',
   },
   {
     company: 'Texas Sports Academy',
