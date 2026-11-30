@@ -41,6 +41,8 @@ Recover started with something I saw as a consumer, not as an engineer. In 2022 
 
 My first plan was to run a collection agency of my own and automate most of it. Looking for software to run it on, I found two kinds of product. At one end were enterprise systems built for the largest creditors and agencies. At the other were tools at around $100 to $200 a month that did very little. Building my own looked cheaper than paying for software that did not do what I wanted. As it improved, I came to believe that much of what the enterprise systems charged for (automation, workflows, AI-assisted features, and compliance controls built toward standards such as SOC 2) could be built and run for far less. That belief is what turned Recover into a product for other agencies.
 
+The strategy was a wedge: offer those capabilities for far less than the enterprise vendors would consider charging, and for more than agencies were paying for the low-end tools. The moat would be the engineering. That is why, whenever a design question came up, I chose rigor and scalability, and it explains many of the decisions in section 4.
+
 From there, three technical problems shaped the design. Each became sharper once the platform had to serve many agencies at once.
 
 ### 1.1 Contact rules are checked after the contact
@@ -91,6 +93,8 @@ Whether Recover was to grow or be scaled back, it needed to be restructured. I c
 The plan was staged. The consumer's view started the project, but agencies would be the paying customers, so a pilot with agency staff came first: three small agencies, their managers and collectors, on the core contexts, with voice and payments running on each agency's own Twilio and Stripe accounts so that Recover would never hold an agency's money or numbers. The consumer portal and the audit archive were to follow.
 
 The economics were planned the same way. By my estimate, about $600 to $700 a month would run the system for the first three or so agencies, so one agency's fees would cover it and each one after that would be profit. Scaled up on Kubernetes, about $3,000 to $4,000 a month could serve on the order of a hundred agencies. These were planning figures; Recover never ran long enough with customers to test them.
+
+Kubernetes was the plan for that scale, and deliberately not the starting point: running it before there was revenue would have been over-architecture and too expensive. Staging ran on Cloud Run instead, and a demonstration configuration that scaled every service to zero when idle cost about $100 a month or less. In the same spirit, each context's database was a separate logical database on one shared PostgreSQL instance, which I judged an acceptable separation for a pilot; separate instances were planned for after one.
 
 Many choices in this paper were made before launch on purpose: routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards.
 
@@ -269,7 +273,7 @@ Recover is a single repository managed as a PNPM workspace. It holds:
 - **6 front ends** in React and Vite: sign-in, and one for each of the five audiences in section 5.
 - **Shared packages** for event contracts, authentication guards, request signing, the orchestrator, message publishing and subscribing, shared types and error handling.
 
-**Data.** Ten of the twelve services own a PostgreSQL database, and none reads another's (R-02). The analytics and automations services hold no data of their own. They work by asking other contexts. Communications also keeps its message log in MongoDB (R-11). Redis holds the consumer read model, the collectors' assignment registry and the shared state behind Socket.IO, which pushes live updates to the front ends (R-10).
+**Data.** Ten of the twelve services own a PostgreSQL database, and none reads another's (R-02). In staging these were separate logical databases on one Cloud SQL instance (section 2). The analytics and automations services hold no data of their own. They work by asking other contexts. Communications also keeps its message log in MongoDB (R-11). Redis holds the consumer read model, the collectors' assignment registry and the shared state behind Socket.IO, which pushes live updates to the front ends (R-10).
 
 **Contracts.** Each event has a TypeScript type in a shared package, and most subscribers validate incoming messages against a class-validator schema of their own; the analytics orchestrators and the real-time bridge do not (R-04). Each service but one generates an OpenAPI description. Five of the six front ends use clients generated from those descriptions with Orval, so a change to an endpoint becomes a compile error in the front end that uses it; the consumer portal, deferred past the pilot, barely does yet (R-03). This answered constraint 5 better than anything else in the design.
 
@@ -296,7 +300,7 @@ flowchart LR
 
 **Developer tools.** Two command-line tools made the stack workable for one person. `e2e/cli.ts` sets up, migrates, seeds and tests the full stack. `scripts/vops.js` drives deployment, databases, seeding, secrets, and scaling every service to zero when it was not in use (R-75).
 
-**Deployment.** Services ran on Google Cloud Run in a staging project, with Cloud SQL, Memorystore and Secret Manager, and the front ends were served from Cloud Storage (R-15). Staging went up on 13 January 2026, and continuous deployment followed from 20 January. There is no production configuration.
+**Deployment.** Services ran on Google Cloud Run in a staging project, with Cloud SQL, Memorystore and Secret Manager, and the front ends were served from Cloud Storage (R-15). Staging went up on 13 January 2026, and continuous deployment followed from 20 January. A command in the operations tool scaled every service to zero between demonstrations. There is no production configuration.
 
 **Security notes at the snapshot.** Three findings in the code would have needed work before an agency's real data went in. Internal routes rely on GCP's controls alone: the application's own signature check exists but is bypassed on most of them, so there is one layer of defense where there could be two (K-01). That GCP configuration lived outside the repository, so this paper cannot verify it. Refresh tokens are not rotated or revocable, and the sign-in front end hands tokens to the others in the URL (K-04). And the key that encrypts Social Security numbers falls back to a development key when it is not configured (K-05).
 
@@ -350,11 +354,11 @@ A register like this was not part of how Recover was built. The design documents
 
 Each item below names the decision it revisits.
 
-**1. Position the architecture, but do not pay for it before the market does.** Many of Recover's choices were made for the system it would become, because routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards. That reasoning was sound, but it has a price: the future system had to be built, run and tested before any agency had used the present one. Voice, the audit archive and the model-written brief were begun before a single agency had worked a queue. A pilot with one agency, on a smaller shape of the system, would have shown which of those investments mattered. *(Sections 2 and 10.)*
+**1. Position the architecture, but do not pay for it before the market does.** The biggest lesson of Recover is that scalability does not matter without a way to earn from the start. My strategy rested on a first customer, and a regulated, slow-moving market made that customer harder to win than I expected. Many of Recover's choices were made for the system it would become, because routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards. That reasoning was sound, but it has a price: the future system had to be built, run and tested before any agency had used the present one. Voice, the audit archive and the model-written brief were begun before a single agency had worked a queue. A pilot with one agency, on a smaller shape of the system, would have shown which of those investments mattered. I was also learning the domain while building for it. Despite the research I had done, I underestimated what a SOC 2 audit costs, and how slowly collection agencies take up a new supplier. *(Sections 2 and 10.)*
 
 **2. Bounded contexts are not microservices.** The move to bounded contexts was right. Giving each one its own service and database at the same time was a separate choice, and it made every later boundary change expensive, because each boundary was also a network hop and a schema. When the collectors' work queues moved out of the organizations context in December 2025, the move meant a new service, a new database, new clients and new events, not a new module. I would keep the contexts as modules inside one application, with the boundaries enforced by the build, and split out only the parts that proved they needed to run apart: probably communications and audit. *(Section 4.1, constraint 5.)*
 
-**3. Size a context by what it does, not by its name.** Communications looked like a utility. It turned out to be the largest context in the system, as section 2 describes. Before drawing a boundary, I would list every kind of message, who sends it and who receives it.
+**3. Size a context by what it does, not by its name.** Communications looked like a utility. It turned out to be the largest context in the system, as section 2 describes. Collector operations were the same: the part I had considered least, because I pictured collectors placing their own calls and sending their own emails, turned out to need two ways of working, queues, assignment and performance tracking. Before drawing a boundary, I would list every kind of work, who does it and who it serves.
 
 **4. Design storage around how each kind of data grows.** A debt changes little, and its history grows without end. That difference drove the ledger split and the audit design, but it was found late. It should be one of the first questions asked of any entity. *(Sections 4.1 and 4.4.)*
 
@@ -379,11 +383,14 @@ Running it meant:
 Selling it meant:
 
 - going to the industry's conferences to meet agencies, one connection at a time, because agencies buy from people they know;
-- staying present in that market for a long time, while the product kept changing to fit what prospective customers needed.
+- staying present in that market for a long time, while the product kept changing to fit what prospective customers needed;
+- for the enterprise agencies the strategy aimed at, a SOC 2 audit, which costs far more than I had planned for.
+
+The market was also moving. The automated agency I had first imagined turned out to exist already, in a form I had not pictured: collections driven by AI, with voice agents placing the calls, and with established companies there first. The rules for AI in collections had not yet been settled. That left the engineering, and the price, as Recover's real advantage, and both depended on winning a first customer.
 
 Recover was being built toward a pilot with agency staff. Before one could start, voice, bankruptcy handling and payment reconciliation had to be finished, and an agency's own Twilio and Stripe accounts connected. A pilot also needed money and connections Recover did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 8). And I did not want to give my working life to that one product.
 
-So Recover stopped there, before launch. Development ended in March 2026, and I shut its environments down in May. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
+So Recover stopped there, before launch. Development ended in March 2026, and I shut its environments down in May. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support, and that needs no cloud infrastructure to sell. Cloud infrastructure looks easy when an employer pays for it; for a founder working alone, it was a bigger barrier than I had expected.
 
 What Recover left behind was a way of working: state each claim with its evidence, and state what was not built as plainly as what was.
 

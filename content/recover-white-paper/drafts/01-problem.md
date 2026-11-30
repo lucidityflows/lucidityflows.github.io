@@ -6,6 +6,8 @@ Recover started with something I saw as a consumer, not as an engineer. In 2022 
 
 My first plan was to run a collection agency of my own and automate most of it. Looking for software to run it on, I found two kinds of product. At one end were enterprise systems built for the largest creditors and agencies. At the other were tools at around $100 to $200 a month that did very little. Building my own looked cheaper than paying for software that did not do what I wanted. As it improved, I came to believe that much of what the enterprise systems charged for (automation, workflows, AI-assisted features, and compliance controls built toward standards such as SOC 2) could be built and run for far less. That belief is what turned Recover into a product for other agencies.
 
+The strategy was a wedge: offer those capabilities for far less than the enterprise vendors would consider charging, and for more than agencies were paying for the low-end tools. The moat would be the engineering. That is why, whenever a design question came up, I chose rigor and scalability, and it explains many of the decisions in section 4.
+
 From there, three technical problems shaped the design. Each became sharper once the platform had to serve many agencies at once.
 
 ### 1.1 Contact rules are checked after the contact

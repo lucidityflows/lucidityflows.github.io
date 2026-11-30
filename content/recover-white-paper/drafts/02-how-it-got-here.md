@@ -29,6 +29,8 @@ The plan was staged. The consumer's view started the project, but agencies would
 
 The economics were planned the same way. By my estimate, about $600 to $700 a month would run the system for the first three or so agencies, so one agency's fees would cover it and each one after that would be profit. Scaled up on Kubernetes, about $3,000 to $4,000 a month could serve on the order of a hundred agencies. These were planning figures; Recover never ran long enough with customers to test them.
 
+Kubernetes was the plan for that scale, and deliberately not the starting point: running it before there was revenue would have been over-architecture and too expensive. Staging ran on Cloud Run instead, and a demonstration configuration that scaled every service to zero when idle cost about $100 a month or less. In the same spirit, each context's database was a separate logical database on one shared PostgreSQL instance, which I judged an acceptable separation for a pilot; separate instances were planned for after one.
+
 Many choices in this paper were made before launch on purpose: routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards.
 
 I also chose to give each context its own service and its own database. Bounded contexts do not require that; they can live as modules inside one application. Separate services were partly a deliberate exploration of event-driven design at full scale, and they were not the shortest path to a pilot. Section 4 describes the result. Section 9 says what that choice cost and what I would do differently.
