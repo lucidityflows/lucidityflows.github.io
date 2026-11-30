@@ -1,6 +1,6 @@
 ## 10. Why it stopped
 
-I founded Verichron Inc. in January 2026 to take Recover to market. By then voice and audit were being built, and the cost of running Recover as a business, rather than building it, had become clear.
+I founded Verichron Inc. in January 2026 to take Recover to market. By then voice and audit were being built, and the cost of running Recover as a business, rather than building it, had become clear. The plan in section 2 assumed one shared system whose cost the first agency would cover. Running it properly raised that floor before any agency had paid.
 
 Running it meant:
 

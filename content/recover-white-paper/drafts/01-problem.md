@@ -1,6 +1,12 @@
 ## 1. The problem
 
-Recover was built around three problems, and each became sharper once the platform had to serve many agencies at once.
+### 1.0 Where it started
+
+Recover started with something I saw as a consumer, not as an engineer. In 2022 and 2023, dealing with a collection agency was hard. There was no button to press to see the history of a debt; nearly everything took a phone call. Payments were poorly documented. Debts passed between companies of very different quality and rigor, and people were pursued for debts that were not theirs, or told that debts they had paid were still owed. That seemed to me a real problem for consumers, and a fixable one.
+
+My first plan was to run a collection agency of my own and automate most of it. Looking for software to run it on, I found two kinds of product. At one end were enterprise systems built for the largest creditors and agencies. At the other were tools at around $100 to $200 a month that did very little. Building my own looked cheaper than paying for software that did not do what I wanted. As it improved, I came to believe that much of what the enterprise systems charged for (automation, workflows, AI-assisted features, and compliance controls built toward standards such as SOC 2) could be built and run for far less. That belief is what turned Recover into a product for other agencies.
+
+From there, three technical problems shaped the design. Each became sharper once the platform had to serve many agencies at once.
 
 ### 1.1 Contact rules are checked after the contact
 

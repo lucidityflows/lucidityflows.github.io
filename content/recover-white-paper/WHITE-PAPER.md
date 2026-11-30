@@ -10,7 +10,7 @@ Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/v
 
 ## Abstract
 
-Recover is a multi-tenant platform for agencies that collect consumer debt, with a self-service portal for the consumers themselves. It was built around three problems: contact rules checked only after the contact has been made, operational work written onto the financial record, and a consumer's debts spread across agencies that must not see each other's data. Its answer was a set of bounded contexts, each owning its own data and learning about the others through events. Contact rules are checked on the server at the moment a message is sent, and selected events are kept in a per-entity, hash-linked audit log. Six front ends sit on top: a shared sign-in, and one for each of five audiences.
+Recover is a multi-tenant platform for agencies that collect consumer debt, with a self-service portal for the consumers themselves. It began with a consumer's frustration: in 2022 and 2023, few agencies let a person see the history of their own debt without a phone call. It was built around three problems: contact rules checked only after the contact has been made, operational work written onto the financial record, and a consumer's debts spread across agencies that must not see each other's data. Its answer was a set of bounded contexts, each owning its own data and learning about the others through events. Contact rules are checked on the server at the moment a message is sent, and selected events are kept in a per-entity, hash-linked audit log. Six front ends sit on top: a shared sign-in, and one for each of five audiences.
 
 Recover was built in stages toward a pilot with agency staff: managers and collectors. The parts shown working in a seeded staging environment are identity and isolation across agencies with different roles and permissions, events between contexts, analytics assembled across services, and 29 end-to-end journey tests that run the whole stack. Voice and payments were designed to run on each agency's own accounts, and the audit archive, which wrote to local files, had yet to move to Cloud Storage; all three were unfinished. The consumer portal was planned for after the pilot. Recover never served a customer. This paper explains five design decisions and the front ends built on them, points to the code most worth reading, records what was built, what was deferred and what was unfinished, and says what I would do differently.
 
@@ -31,11 +31,17 @@ Section 8 summarizes what was built. Every claim in this paper has a row in the 
 - **Multi-tenant, with one deliberate exception.** Agencies cannot see each other's data. A consumer can see their own debts across every agency that holds one.
 - **Prevents, rather than reports, for collection email and SMS.** Those are checked on the server at the moment they are sent. Account email, such as password resets, is not. Voice calls were not yet checked, letters were not built, and nothing covers contact made outside the platform.
 - **A record, not a verdict.** The audit log shows whether part of an entity's history was changed. Whether that history is evidence of anything is for someone else to decide.
-- **Built toward a pilot, not a launch.** The pilot was for agency staff. Recover ran in a staging environment on Google Cloud Run with seeded data until May 2026, when its environments were shut down. It never served a customer.
+- **Built toward a pilot, not a launch.** The pilot was for three small agencies. Recover ran in a staging environment on Google Cloud Run with seeded data until May 2026, when its environments were shut down. It never served a customer.
 
 ## 1. The problem
 
-Recover was built around three problems, and each became sharper once the platform had to serve many agencies at once.
+### 1.0 Where it started
+
+Recover started with something I saw as a consumer, not as an engineer. In 2022 and 2023, dealing with a collection agency was hard. There was no button to press to see the history of a debt; nearly everything took a phone call. Payments were poorly documented. Debts passed between companies of very different quality and rigor, and people were pursued for debts that were not theirs, or told that debts they had paid were still owed. That seemed to me a real problem for consumers, and a fixable one.
+
+My first plan was to run a collection agency of my own and automate most of it. Looking for software to run it on, I found two kinds of product. At one end were enterprise systems built for the largest creditors and agencies. At the other were tools at around $100 to $200 a month that did very little. Building my own looked cheaper than paying for software that did not do what I wanted. As it improved, I came to believe that much of what the enterprise systems charged for (automation, workflows, AI-assisted features, and compliance controls built toward standards such as SOC 2) could be built and run for far less. That belief is what turned Recover into a product for other agencies.
+
+From there, three technical problems shaped the design. Each became sharper once the platform had to serve many agencies at once.
 
 ### 1.1 Contact rules are checked after the contact
 
@@ -82,7 +88,11 @@ Whether Recover was to grow or be scaled back, it needed to be restructured. I c
 
 **From build to deployment.** The last months show the move from building to running. In December 2025 the analytics built across services came alive, the collectors' work queues moved out of the organizations context into a context of their own, and the agency front end swapped its sample data for the live services. In the first week of January the event system was rebuilt for type safety and logging, the single agency front end was split into one for managers and one for collectors, platform operations were separated from tenant operations, and the consumer portal was set up for later integration. Staging went up on GCP on 13 January 2026, and continuous integration and deployment to Cloud Run followed within a week, with the command-line tools in section 6. Onboarding email and the audit context came at the end of January. Development ended in March with the route refactor and the audit work described in sections 6 and 4.4.
 
-The plan was staged. A pilot with agency staff came first: managers and collectors, on the core contexts, with voice and payments running on each agency's own Twilio and Stripe accounts so that Recover would never hold an agency's money or numbers. The consumer portal and the audit archive were to follow. Many choices in this paper were made before launch on purpose: routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards.
+The plan was staged. The consumer's view started the project, but agencies would be the paying customers, so a pilot with agency staff came first: three small agencies, their managers and collectors, on the core contexts, with voice and payments running on each agency's own Twilio and Stripe accounts so that Recover would never hold an agency's money or numbers. The consumer portal and the audit archive were to follow.
+
+The economics were planned the same way. By my estimate, about $600 to $700 a month would run the system for the first three or so agencies, so one agency's fees would cover it and each one after that would be profit. Scaled up on Kubernetes, about $3,000 to $4,000 a month could serve on the order of a hundred agencies. These were planning figures; Recover never ran long enough with customers to test them.
+
+Many choices in this paper were made before launch on purpose: routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards.
 
 I also chose to give each context its own service and its own database. Bounded contexts do not require that; they can live as modules inside one application. Separate services were partly a deliberate exploration of event-driven design at full scale, and they were not the shortest path to a pilot. Section 4 describes the result. Section 9 says what that choice cost and what I would do differently.
 
@@ -358,7 +368,7 @@ Each item below names the decision it revisits.
 
 ## 10. Why it stopped
 
-I founded Verichron Inc. in January 2026 to take Recover to market. By then voice and audit were being built, and the cost of running Recover as a business, rather than building it, had become clear.
+I founded Verichron Inc. in January 2026 to take Recover to market. By then voice and audit were being built, and the cost of running Recover as a business, rather than building it, had become clear. The plan in section 2 assumed one shared system whose cost the first agency would cover. Running it properly raised that floor before any agency had paid.
 
 Running it meant:
 

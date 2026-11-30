@@ -25,7 +25,7 @@ const IS_AND_IS_NOT: { title: string; body: string }[] = [
   },
   {
     title: 'Built toward a pilot, not a launch.',
-    body: 'The pilot was for agency staff. Recover ran in a staging environment on Google Cloud Run with seeded data until May 2026. It never served a customer.',
+    body: 'The pilot was for three small agencies. Recover ran in a staging environment on Google Cloud Run with seeded data until May 2026. It never served a customer.',
   },
 ];
 
@@ -80,7 +80,8 @@ export const RecoverSummary: React.FC<RecoverSummaryProps> = ({ onBackHome }) =>
       <section className="space-y-4 text-stone-700 leading-relaxed">
         <p>
           Recover is a multi-tenant platform for agencies that collect consumer debt, with a self-service portal for
-          the consumers themselves. It was built around three problems: contact rules that are usually checked after
+          the consumers themselves. It began with a consumer’s frustration: in 2022 and 2023, few agencies let a
+          person see the history of their own debt without a phone call. It was built around three problems: contact rules that are usually checked after
           the contact has been made, operational work that is written onto the financial record, and a consumer’s
           debts that are spread across agencies which must not see each other’s data.
         </p>
