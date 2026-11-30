@@ -1,8 +1,8 @@
-## 3. Five decisions
+## 4. Five decisions
 
 Each decision below is set out the same way: the context, what was decided, what was considered instead, and what followed from it, good and bad. Identifiers in brackets, such as (R-16), are rows of the status register.
 
-### 3.1 A ledger kept apart from the daily work
+### 4.1 A ledger kept apart from the daily work
 
 **Context.** Section 1.2: the financial record and the work done on it change at different rates, and one row carrying both puts the busiest writes on the most important table.
 
@@ -12,7 +12,7 @@ Each decision below is set out the same way: the context, what was decided, what
 
 **What followed.** The ledger is never written by queue changes; reassigning every account touches only the collectors context. The cost is that any screen needing both, such as a collector's view of one consumer, has to gather data from several contexts. Recover does this with a request-and-reply orchestrator over its message bus (R-08, R-19), which is a real piece of machinery to build and to reason about. The split also left a gap: the ledger does not yet update its own balance and last-payment fields from payment events (R-17).
 
-### 3.2 Three kinds of identity, and a read model for the consumer
+### 4.2 Three kinds of identity, and a read model for the consumer
 
 **Context.** Section 1.3: agencies must be fenced off from each other, while one consumer needs one view across them.
 
@@ -22,15 +22,15 @@ Each decision below is set out the same way: the context, what was decided, what
 - an **organization** user, a staff member, whose token is scoped to exactly one agency;
 - a **consumer**, whose token covers every agency that holds one of their debts.
 
-A shared guard checks the agency named in each request against the token. A person who is both a staff member and a consumer switches context explicitly. They receive a single-use exchange token, held for five minutes in an HttpOnly cookie, and trade it for a token in the other context (R-27).
+A shared guard checks the agency named in each request against the token. A person who is both a staff member and a consumer switches context explicitly. They receive a single-use exchange token, held for five minutes in an HttpOnly cookie, and trade it for a token in the other context (R-27). Refresh tokens are returned in the response body and are not rotated (R-28); section 9 returns to this.
 
 The consumer's cross-agency list is served from a Redis read model in the debts context. It keeps a sorted set of debt identifiers for each consumer and agency, and a summary of each debt. It is updated from events when a consumer's identity is linked to a user and when a debt is created (R-31, R-32).
 
 **Considered instead.** Querying each agency's data on every request, through the services that own it. This keeps one source of truth, at the cost of a fan-out on every page load of the consumer portal.
 
-**What followed.** The cross-agency view is a product decision, not a legal requirement, and it is the one place where the system deliberately reads across agencies. Keeping it in a projection, built only for the consumer and only from events, means no agency-facing query ever crosses that line. The read model is incomplete: updates and removals are written but not called, and reads fall back to PostgreSQL (R-32). No latency figure is claimed. ⟦TBD: either a measured result, with method, or "it was not benchmarked" (R-33).⟧ Refresh tokens are returned in the response body and are not rotated (R-28); section 6 returns to this.
+**What followed.** The cross-agency view is a product decision, not a legal requirement, and it is the one place where the system deliberately reads across agencies. Keeping it in a projection, built only for the consumer and only from events, means no agency-facing query ever crosses that line. The read model is incomplete: updates and removals are written but not called, and reads fall back to PostgreSQL (R-32). No latency figure is claimed. ⟦TBD: either a measured result, with method, or "it was not benchmarked" (R-33).⟧
 
-### 3.3 Contact rules checked at the moment of sending
+### 4.3 Contact rules checked at the moment of sending
 
 **Context.** Section 1.1: a rule checked afterwards does not prevent anything. Constraint 3: the check must run when the contact is made.
 
@@ -49,13 +49,13 @@ The rules that run today are:
 
 - **Voice is not checked.** The voice context does not call the rules, and its do-not-call check is a placeholder (R-38, R-39). Voice was one of the last two contexts started. Providing phone numbers to agencies carried its own compliance and cost requirements, so the design had each agency bring its own VoIP numbers; the work stopped before that was wired in.
 - **Letters are not built** (R-37).
-- **Bankruptcy does not stop contact.** Filings are modelled, but nothing acts on them (R-24, R-45).
+- **Bankruptcy does not stop contact.** Filings are modeled, but nothing acts on them (R-24, R-45).
 - **An agency's stricter settings are stored but not applied** (R-46).
 - **The time zone is the weakest input.** It comes from a preference on the consumer's record and defaults to UTC when that is empty (R-41). A missing time zone should block contact, not assume one. It is the first thing I would change.
 
-### 3.4 An audit log built from events, that outlives its subjects
+### 4.4 An audit log built from events, that outlives its subjects
 
-**Context.** Constraint 4: audit records must outlive the people they describe. Section 1A: by the time the contexts were redrawn, the events passing between them already described most of what happened in the system.
+**Context.** Constraint 4: audit records must outlive the people they describe. Section 2: by the time the contexts were redrawn, the events passing between them already described most of what happened in the system.
 
 **Decision.** The audit context records the events that other contexts publish, so no context needs its own audit write path. Each record keeps:
 
@@ -75,7 +75,7 @@ The chain runs per entity (agency, entity type, entity identifier), not across t
 
 Archival was designed and not built. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. The code records what such an archive would contain, but nothing is uploaded (R-55, R-56). This part could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57). The partitions themselves run from January to April 2026, the life of the staging environment; creating them ahead of time was part of the unfinished archival work (K-02).
 
-### 3.5 Shared creditor records, with a person deciding
+### 4.5 Shared creditor records, with a person deciding
 
 **Context.** Agencies import debts in spreadsheets, and the same creditor arrives under many names: a bank's trading name, its legal name, a misspelling. Each agency kept its own list, so the same creditor was cleaned up again and again.
 

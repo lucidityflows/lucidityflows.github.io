@@ -1,16 +1,16 @@
 ## 1. The problem
 
-Recover was built around three problems. Each is familiar to anyone who has worked inside a collection agency, and each became sharper once the platform had to serve many agencies at once.
+Recover was built around three problems, and each became sharper once the platform had to serve many agencies at once.
 
 ### 1.1 Contact rules are checked after the contact
 
 US collection law limits when and how often a consumer may be contacted. The Fair Debt Collection Practices Act treats contact before 8 a.m. or after 9 p.m. at the consumer's location as presumptively inconvenient (15 U.S.C. §1692c(a)(1)). Regulation F presumes that more than seven calls about a debt within seven days is harassment (12 CFR 1006.14(b)(2)). A consumer can ask an agency to stop contacting them, or to stop using a particular channel. Some states add their own limits.
 
-In much collection software these rules are checked in reports, after the call was placed or the message sent. A report can show that a rule was broken. It cannot stop it being broken.
+Where these rules are checked in reports, they are checked after the call was placed or the message sent. A report can show that a rule was broken. It cannot stop it being broken.
 
 ### 1.2 Daily work lands on the financial record
 
-A debt is a financial record: its principal, interest, fees, payments and legal status. In many systems the same row also carries the work done on it: which collector holds it, its place in a queue, how many times it was dialled, when to follow up.
+A debt is a financial record: its principal, interest, fees, payments and legal status. In many systems the same row also carries the work done on it: which collector holds it, its place in a queue, how many times it was dialed, when to follow up.
 
 Those two kinds of data change at very different rates. The financial record changes when money moves or the law intervenes. The work changes every day, and often for every account at once, when queues are rebuilt each morning. Keeping both on one row means the busiest writes in the system land on its most important table.
 

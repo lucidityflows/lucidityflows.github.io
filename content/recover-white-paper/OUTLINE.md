@@ -1,3 +1,5 @@
+> **Superseded:** the drafts in `drafts/` are now the source. Section numbers below are the original plan's: 1A became 2, 2 became 3, 3 became 4, 4 became 6, 5 became 8, 6 became 9, 7 became 10; sections 5 (front ends) and 7 (reading the code) were added.
+
 # Recover — White Paper Outline (Draft v0.1)
 
 **Working title:** *Recover: Design of a Multi-Tenant Debt Recovery Platform*

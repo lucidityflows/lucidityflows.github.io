@@ -91,6 +91,12 @@ export const RecoverSummary: React.FC<RecoverSummaryProps> = ({ onBackHome }) =>
           the product Verichron Inc. was founded to launch in January 2026. I decided not to launch it. The core
           contexts were close to a pilot; voice and audit, the last two started, were early.
         </p>
+        <p>
+          What worked best was the foundation: identity across agencies with different roles and permissions, events
+          between contexts, analytics assembled across services, and end-to-end tests that run the whole stack. On top
+          of it sat five front ends, each built for one audience: platform staff, agency managers, collectors working
+          in two different ways, consumers, and prospective customers.
+        </p>
       </section>
 
       <section className="space-y-4">

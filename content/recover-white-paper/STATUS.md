@@ -12,7 +12,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 
 ---
 
-## A. Structure and infrastructure (paper §3.1, §4)
+## A. Structure and infrastructure (paper §4.1, §6)
 
 | ID | Claim | Status | Where | Note |
 |---|---|---|---|---|
@@ -31,8 +31,10 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | R-13 | Unit test coverage | Partial | `apps/api-*/src/**/*.spec.ts` | About 46 spec files: users 11, debtors 11, organizations 10, debts 8, audits 2, communications 2, automations 1, workflows 1. Analytics, collectors, transactions and voice have 0. UIs and packages have 0. |
 | R-14 | UI end-to-end tests | Not built | `e2e/ui-journeys/auth.spec.ts` | One Playwright test (invalid login), not run in CI. 87 test-case specs exist as Markdown only. |
 | R-15 | Staging deployment on Cloud Run | Implemented | `scripts/deploy-all-staging.sh`; `.github/workflows/cd-staging.yml` | No production configuration exists. The CD workflow has no test step and omits `api-audits` from its build matrix. |
+| R-75 | Developer tooling for one person | Implemented | `e2e/cli.ts`; `scripts/vops.js` | Full-stack setup, migration, seeding and tests; a menu for deployment, databases, seeding, secrets and scaling services to zero. |
+| R-76 | Analytics assembled across services | Implemented | `apps/api-analytics/src/dashboards/*/orchestrators/` | 14 orchestrators (dashboard summary, recovery trends, portfolio performance, geographic flows, leaderboards, debtor focus and others) build views from several contexts without cross-database queries. |
 
-## B. Ledger, operations and automation (paper §3.1)
+## B. Ledger, operations and automation (paper §4.1)
 
 | ID | Claim | Status | Where | Note |
 |---|---|---|---|---|
@@ -47,7 +49,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | R-24 | Bankruptcy filings (Chapters 7, 11, 13) stop contact | Partial (model only) | `apps/api-transactions/src/bankruptcy-filings/` | Entity, enum and event exist. No controller, no caller, and **no service subscribes to the event**; nothing blocks contact. |
 | R-25 | Card payments and installment plans through Stripe | Implemented | `apps/api-transactions/src/gateways/stripe/stripe.service.ts`; `payment-plans/payment-plan.service.ts` | Real Stripe SDK with idempotency keys and webhook verification. Installments are triggered via an internal endpoint (scheduler not included). `paymentsCompleted` is incremented when a payment is queued, before Stripe confirms it. |
 
-## C. Identity and the consumer view (paper §3.2)
+## C. Identity and the consumer view (paper §4.2)
 
 | ID | Claim | Status | Where | Note |
 |---|---|---|---|---|
@@ -62,7 +64,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | R-34 | Consumer PII held in its own service; SSNs encrypted | Partial | `apps/api-debtors/src/identity/entities/debtor-identity.entity.ts` | AES-256-GCM, key from an environment variable with a hard-coded development fallback. Not Cloud KMS, though a comment says KMS. See K-05. |
 | R-35 | Skip-tracing through an external provider | Designed only | `apps/api-debtors/src/verifications/providers/skip-trace.provider.ts` | Stub with a random hit rate. |
 
-## D. Contact rules (paper §3.3)
+## D. Contact rules (paper §4.3)
 
 | ID | Claim | Status | Where | Note |
 |---|---|---|---|---|
@@ -79,7 +81,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | R-46 | Agency can set stricter-than-legal limits | Partial | `apps/api-organizations/src/settings/dto/full-settings.dto.ts:55-154` | Stored and editable in the UI, but **the compliance rules never read them**. |
 | R-47 | Collector UI disables call/SMS controls ahead of the rule | Not built | `apps/ui-managers/src/shared/hooks/useComplianceCheck.ts` | The hook is in `ui-managers`, nothing imports it, and it disables nothing. `ui-collectors` listens for `COMPLIANCE_BLOCKED` events instead. |
 
-## E. Audit log (paper §3.4)
+## E. Audit log (paper §4.4)
 
 | ID | Claim | Status | Where | Note |
 |---|---|---|---|---|
@@ -94,7 +96,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | R-56 | 7-year retention | Designed only | — | Depends on R-55. |
 | R-57 | Nightly AI compliance brief | Designed only | `apps/api-audits/src/audits/audits.service.ts:488-557` | A SQL count of `%FAILED%` / `%ERROR%` actions, triggered manually. No scheduler, BigQuery or LLM. |
 
-## F. Creditor records (paper §3.5)
+## F. Creditor records (paper §4.5)
 
 | ID | Claim | Status | Where | Note |
 |---|---|---|---|---|
@@ -104,7 +106,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | R-61 | Deterministic fallback when the model is unavailable | Implemented | `vertex-ai-entity-matcher.service.ts:259-277` | Levenshtein when Vertex is disabled, unconfigured or errors. |
 | R-62 | Bulk approval UI for high-confidence matches | Designed only | `apps/ui-managers/src/features/inventory/components/RepairShopGrid.tsx:28-80` | Runs on hard-coded mock rows. |
 
-## G. Management UI (paper §4)
+## G. Management UI (paper §5)
 
 | ID | Claim | Status | Where | Note |
 |---|---|---|---|---|
@@ -115,16 +117,29 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 
 ---
 
+## H. Front ends (paper §5)
+
+| ID | Claim | Status | Where | Note |
+|---|---|---|---|---|
+| R-67 | Platform operations console: agency onboarding, roles, creditor list, communications sandbox, system health | Implemented | `apps/ui-ops/src/features/` | |
+| R-68 | Agency managers console ("quiet power"): Pulse, Inventory, Rules, Roster, Strategy, Auditing | Partial | `apps/ui-managers/src/features/` | Most sections are connected to the services; some panels still use sample data (see R-62, R-65). |
+| R-69 | Morning compliance brief from the previous day's audit records | Designed only | — | Depended on the audit archive (R-55) and the brief (R-57). |
+| R-70 | Collector workbench: one consumer's debts, history, notes and negotiation in one view | Implemented | `apps/ui-collectors/src/routes/workbench/$debtorId.tsx`; `src/features/workbench/` | Data assembled by R-19. |
+| R-71 | Collector flow state: calls in sequence, details shown as each call starts, countdown to the next | Partial | `apps/ui-collectors/src/routes/flow-state.tsx`; `src/features/flow-state/` | The interface is built; it relies on the voice context, which was early (R-38, R-39). |
+| R-72 | Performance layer for collectors (gamification) | Partial | `apps/ui-collectors/src/features/performance/` | A daily progress ring, a streak counter and server-side goals (R-66); the rest was planned. |
+| R-73 | Consumer portal: cross-agency view, contact preferences per agency, debt validation, negotiation, calm design | Partial | `apps/ui-consumers/src/features/` | Screens built (dashboard, journey map, validation vault, negotiation wizard); apart from sign-in, not yet connected to the services. |
+| R-74 | Debt validation answered in minutes rather than weeks | Designed only | — | A design goal; never measured. |
+
 ## Summary counts
 
 | Status | Rows |
 |---|---|
-| Implemented | 26 |
-| Partial | 23 |
-| Designed only | 7 |
+| Implemented | 30 |
+| Partial | 27 |
+| Designed only | 9 |
 | Not built | 9 |
 | Not measured | 1 |
-| **Total** | **66** |
+| **Total** | **76** |
 
 *(Counts will be rechecked before publication.)*
 

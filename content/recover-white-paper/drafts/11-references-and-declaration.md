@@ -2,7 +2,7 @@
 
 **Law and regulation** (cited as design inputs only; see "About this paper"):
 
-1. Fair Debt Collection Practices Act, 15 U.S.C. §1692 et seq., in particular §1692c (communication in connection with debt collection).
+1. Fair Debt Collection Practices Act, 15 U.S.C. §1692 et seq., in particular §1692c (communication in connection with debt collection) and §1692g (validation of debts).
 2. Consumer Financial Protection Bureau, Regulation F, 12 CFR Part 1006, in particular §1006.14 (harassing, oppressive or abusive conduct; call frequency).
 3. Massachusetts debt collection regulations, 940 CMR 7.00, in particular 7.04 (contact with debtors).
 
