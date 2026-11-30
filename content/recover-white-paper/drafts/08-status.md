@@ -12,7 +12,7 @@ The register uses five statuses:
 
 A status says whether the behavior exists in the code. It does not say whether that part was ready for production, secure or validated with a customer.
 
-What is not implemented is not all of one kind. Some of it was **deferred**: planned for after the pilot, like the consumer portal and letters. Some was **in progress** when development stopped: voice, bankruptcy handling, payment reconciliation and the audit archive, all in the pilot's scope or under way. Some is **defect**: errors in what was built, such as the time zone defaulting to UTC. A few limits are **by design**. The register gives each unfinished row one of these as its context. The context is my account of the plan; unlike the status, it cannot be checked against the code, and where I do not recall, the register says **unconfirmed**.
+What is not implemented is not all of one kind. Some of it was **deferred**: planned for after the pilot, like the consumer portal and letters. Some was **in progress** when development stopped: voice, bankruptcy handling, payment reconciliation and the audit archive, all in the pilot's scope or under way. Some is **defect**: errors in what was built, such as the time zone defaulting to UTC. A few limits are **by design**. The register gives each unfinished row one of these as its context. The context is my account of the plan; unlike the status, it cannot be checked against the code, and where it does not say, the register marks it **not stated**.
 
 | Area | Implemented | Partial | Designed only | Not built | Not measured |
 |---|---|---|---|---|---|
