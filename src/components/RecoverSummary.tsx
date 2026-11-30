@@ -150,9 +150,28 @@ export const RecoverSummary: React.FC<RecoverSummaryProps> = ({ onBackHome }) =>
         </div>
       </section>
 
-      <section className="rounded-xl bg-stone-100 border border-stone-200 p-6 text-sm text-stone-700 leading-relaxed">
-        The full architecture retrospective, covering five design decisions, their limits and what I would do
-        differently, will be published here after the Verichron 1.0 release.
+      <section className="rounded-xl bg-stone-100 border border-stone-200 p-6 text-sm text-stone-700 leading-relaxed space-y-3">
+        <p>
+          The full architecture retrospective covers five design decisions, the six front ends, where to start in the
+          code, every claim with its status, and what I would do differently.
+        </p>
+        <div className="flex flex-wrap gap-3 no-print">
+          <a
+            href="./recover-white-paper.pdf"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium transition"
+          >
+            <span>Read the white paper (PDF)</span>
+          </a>
+          <a
+            href="https://github.com/lucidityflows/lucidityflows.github.io/blob/main/content/recover-white-paper/WHITE-PAPER.md"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-xs font-mono text-stone-700 transition"
+          >
+            <span>Read it on GitHub</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
       </section>
     </article>
   );

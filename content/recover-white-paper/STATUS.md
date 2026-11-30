@@ -1,4 +1,4 @@
-# Recover — Status register (Draft 0.2)
+# Recover — Status register
 
 Statuses describe the final code in the private repository, as of 9 March 2026. Paths refer to the public copy at commit `796a595`, which was cleaned of deployment details before publication; where the public copy differs from the final code, the row says so.
 
