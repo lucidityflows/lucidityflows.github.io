@@ -2,8 +2,8 @@
 
 *An earlier Verichron Inc. project, built and not taken to market*
 
-Robert Torres · Architecture retrospective · Draft 0.2 · ⟦TBD: date⟧
-Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover) at commit [`796a595`](https://github.com/lucidityflows/verichron-recover/commit/796a5954522b0c9ac19bdc728ba1ca38fb300325). The repository was published as that single commit on 28 November 2026; its code reflects work through May 2026.
+Robert Torres · Architecture retrospective · Draft 0.3 · ⟦TBD: date⟧
+Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover) at commit [`796a595`](https://github.com/lucidityflows/verichron-recover/commit/796a5954522b0c9ac19bdc728ba1ca38fb300325). The repository was published as that single commit on 28 November 2026; its code reflects development through 9 March 2026.
 
 ---
 
@@ -11,7 +11,7 @@ Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/v
 
 Recover is a multi-tenant platform for agencies that collect consumer debt, with a self-service portal for the consumers themselves. It was built around three problems: contact rules checked only after the contact has been made, operational work written onto the financial record, and a consumer's debts spread across agencies that must not see each other's data. Its answer was a set of bounded contexts, each owning its own data and learning about the others through events. Contact rules are checked on the server at the moment a message is sent, and selected events are kept in a per-entity, hash-linked audit log. Six front ends sit on top: a shared sign-in, and one for each of five audiences.
 
-Recover was built in stages toward a pilot with agency staff: managers and collectors. The parts shown working in a seeded staging environment are identity and isolation across agencies with different roles and permissions, events between contexts, analytics assembled across services, and 29 end-to-end journey tests that run the whole stack. Voice and payments were designed to run on each agency's own accounts, and the audit archive on dedicated infrastructure; all three were unfinished. The consumer portal was planned for after the pilot. Recover never served a customer. This paper explains five design decisions and the front ends built on them, points to the code most worth reading, records what was built, what was deferred and what was unfinished, and says what I would do differently.
+Recover was built in stages toward a pilot with agency staff: managers and collectors. The parts shown working in a seeded staging environment are identity and isolation across agencies with different roles and permissions, events between contexts, analytics assembled across services, and 29 end-to-end journey tests that run the whole stack. Voice and payments were designed to run on each agency's own accounts, and the audit archive, which wrote to local files, had yet to move to Cloud Storage; all three were unfinished. The consumer portal was planned for after the pilot. Recover never served a customer. This paper explains five design decisions and the front ends built on them, points to the code most worth reading, records what was built, what was deferred and what was unfinished, and says what I would do differently.
 
 ## About this paper
 
@@ -20,6 +20,8 @@ This paper is for engineers and reviewers who want to understand how a system wa
 It is not a product description, and it is not a compliance opinion. Regulations are cited as inputs to the design. Nothing here says that Recover, or any part of it, satisfies a regulation. That would be a finding for a regulator or a court, and Recover was never examined by either.
 
 Recover began as software for a collection agency of my own, planned from February 2025; the software moved from design to development in June 2025. After its design turned to serving many agencies, I founded Verichron Inc. in January 2026 to bring it to market as a software product, and then decided not to (section 10). Verichron Inc.'s product today is Verichron, a forensic tool begun in July 2026. The repository keeps the `verichron-` prefix; this paper calls the system Recover. The paper says "consumer" for the person who owes a debt. The code says "debtor" (`api-debtors`, `DEBTOR_USER`), which is the industry's term.
+
+**About the repository.** The public repository is a cleaned copy of a private organization repository. Details specific to the deployment were removed before publication: project identifiers, domains, credentials and access settings. Statuses in the register describe the final private code, as of 9 March 2026; where the public copy differs, the register row says so. The deployment itself is recorded in the private history: staging went up on GCP on 13 January 2026, continuous deployment to Cloud Run followed from 20 January, and the load balancer and routing work continued into March.
 
 Section 8 summarizes what was built. Every claim in this paper has a row in the status register that accompanies it, [`STATUS.md`](STATUS.md), with the files that show it. A claim with no row there is not made.
 
@@ -76,6 +78,8 @@ Each needed its own sequence of events, and several needed an interface of their
 At the same time, the data model showed where it would not hold up. The problem was not volume: a portfolio could hold around 10,000 debts and an agency many portfolios (planning figures, not measurements), which one PostgreSQL database handles well. The problem was shape. A debt changes little, but its history grows with every contact, payment and status change, and the daily work of collectors was being written onto the same rows as the financial record. Communications would also keep growing until rules and execution had to be split apart, which became workflows and automations.
 
 Whether Recover was to grow or be scaled back, it needed to be restructured. I chose to restructure around the domain: data normalized within each context, contexts kept apart, and the events that pass between them used as the source of the audit log.
+
+**From build to deployment.** The last months show the move from building to running. In December 2025 the analytics built across services came alive, the collectors' work queues moved out of the organizations context into a context of their own, and the agency front end swapped its sample data for the live services. In the first week of January the event system was rebuilt for type safety and logging, the single agency front end was split into one for managers and one for collectors, platform operations were separated from tenant operations, and the consumer portal was set up for later integration. Staging went up on GCP on 13 January 2026, and continuous integration and deployment to Cloud Run followed within a week, with the command-line tools in section 6. Onboarding email and the audit context came at the end of January. Development ended in March with the route refactor and the audit work described in sections 6 and 4.4.
 
 The plan was staged. A pilot with agency staff came first: managers and collectors, on the core contexts, with voice and payments running on each agency's own Twilio and Stripe accounts so that Recover would never hold an agency's money or numbers. The consumer portal and the audit archive were to follow. Many choices in this paper were made before launch on purpose: routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards.
 
@@ -176,7 +180,7 @@ The rules that run today are:
 - the **change** as a small before-and-after delta (R-52);
 - a **SHA-256 link to the previous record about the same entity** (R-48).
 
-The chain runs per entity (agency, entity type, entity identifier), not across the whole log. Each record's hash covers its own content and the previous link. Endpoints recompute a chain and report where it breaks (R-49). Records are written into monthly range partitions (R-54).
+The chain runs per entity (agency, entity type, entity identifier), not across the whole log. Each record's hash covers its own content and the previous link. Endpoints recompute a chain and report where it breaks (R-49). Records are written into monthly range partitions, created six months ahead by a maintenance step (R-54). A manager can request an audit package for a period and a set of filters; a worker in the audit context builds it from a job table in PostgreSQL, claiming jobs with `FOR UPDATE SKIP LOCKED`, retrying stalled ones and recording a checksum for each package (R-80).
 
 **Considered instead.** One global chain, which proves the order of everything but makes every write wait on the one before it. Or a trigger-based audit table in each context's database, which records rows rather than meaning.
 
@@ -188,7 +192,7 @@ The chain runs per entity (agency, entity type, entity identifier), not across t
 
 Three guarantees are worth keeping apart. **Integrity:** a record's content matches its hash. **Continuity:** each record links to the one before it. The verification endpoints check both. **Completeness and order** are a different matter. Events carry no ordering keys (R-06), so the chain follows the order in which the audit context accepted records, which can differ from the order in which things happened; and an event that never arrives leaves no gap to find. The chain shows that the history it holds has not been partly edited. It does not show that it is the whole history, in true order.
 
-Archival was in progress when development stopped. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. The code records what such an archive would contain, but nothing is uploaded (R-55, R-56). This part could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57). The partitions themselves run from January to April 2026, the life of the staging environment; creating them ahead of time was part of the unfinished archival work (K-02).
+Archival was in progress when development stopped. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. What was built is that lifecycle against local files: each month older than 90 days is exported to a file with a SHA-256 checksum, recorded in an archive table, and read back when a query reaches past the live database (R-55). Moving it to Cloud Storage and Parquet, with seven-year retention, was not done (R-56), and could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57).
 
 ### 4.5 Shared creditor records, with a person deciding
 
@@ -211,7 +215,7 @@ Recover served five kinds of people, and each had a front end built around their
 
 ### 5.1 Platform operations (`ui-ops`)
 
-For the people who run Recover itself. It onboards agencies and their first administrator, manages roles and permissions, curates the platform-wide creditor list, reviews outbound communications in a sandbox, and shows the health of the system (R-67). Platform staff act across agencies, so their actions carry an audit context of their own.
+For the people who run Recover itself. It onboards agencies and their first administrator, manages roles and permissions, curates the platform-wide creditor list, reviews outbound communications in a sandbox, shows the health of the system, and searches and exports the audit log (R-67, R-81). Platform staff act across agencies, so their actions carry an audit context of their own.
 
 ### 5.2 Agency managers (`ui-managers`)
 
@@ -221,7 +225,7 @@ For an agency's administrators, managers and team leads. It was designed around 
 - **Inventory:** portfolio import, and the creditor conflicts that the matcher in section 4.5 sends to a person.
 - **Rules:** the agency's contact settings (R-65).
 - **Roster:** teams, members, roles and permissions (R-63).
-- **Strategy** and **Auditing:** collection strategies, and requests for audit records.
+- **Strategy** and **Auditing:** collection strategies, and requests for audit packages, which the audit context builds in the background (R-80, R-81).
 
 Most of it is connected to the services; some panels still run on sample data (R-68). The design also included a morning brief: a summary of the previous day's audit records, raising compliance concerns while they could still be fixed rather than found in an audit. The brief depended on the audit archive, and was designed but not built (R-69).
 
@@ -277,11 +281,11 @@ flowchart LR
 
 **Integrations.** Card payments use the Stripe SDK, with idempotency keys and verified webhooks (R-25). Voice uses Twilio for browser calling and click-to-call (R-38, R-39). Both were designed to run on each agency's own account, so that payments would go straight to the agency and Recover would never hold its money. Each agency's settings hold its Stripe and Twilio keys, and the voice context stores its Twilio configuration per agency; the Stripe gateway still uses one platform key (R-79). Email goes through SendGrid. Creditor matching uses Vertex AI, with a deterministic fallback (R-59, R-61).
 
-**Testing.** The main test strategy was end to end. Continuous integration builds and type-checks the whole workspace, runs lint and the unit tests of six services, then starts the full stack in Docker (PostgreSQL, Redis, MongoDB, a Pub/Sub emulator and every service) and runs 29 journey tests through the public APIs (R-12). They cover sign-in and token refresh, rejected and missing tokens, roles and permissions, agency onboarding, isolation of each agency's data, injection attempts, context switching, a consumer signing in across agencies, event propagation, and a dunning sequence that stops when it should. Unit tests are thinner: about 46 files, concentrated in identity, organizations, debts and debtors. Four services have none, and the front ends have no automated tests (R-13, R-14).
+**Testing.** The main test strategy was end to end. Continuous integration builds and type-checks the whole workspace, runs lint and the unit tests of six services, then starts the full stack in Docker (PostgreSQL, Redis, MongoDB, a Pub/Sub emulator and every service) and runs 29 journey-test files, 158 test cases in all, through the public APIs (R-12). They cover sign-in and token refresh, rejected and missing tokens, roles and permissions, agency onboarding, isolation of each agency's data, injection attempts, context switching, a consumer signing in across agencies, event propagation, and a dunning sequence that stops when a debt is settled. Two cases are skipped: the full consumer lifecycle, which waited on the deferred consumer portal, and one delayed-email case in the dunning test. Unit tests are thinner: about 46 files, concentrated in identity, organizations, debts and debtors. Four services have none, and the front ends have no automated tests (R-13, R-14).
 
 **Developer tools.** Two command-line tools made the stack workable for one person. `e2e/cli.ts` sets up, migrates, seeds and tests the full stack. `scripts/vops.js` drives deployment, databases, seeding, secrets, and scaling every service to zero when it was not in use (R-75).
 
-**Deployment.** Services ran on Google Cloud Run in a staging project, with Cloud SQL, Memorystore and Secret Manager, and the front ends were served from Cloud Storage (R-15). There is no production configuration.
+**Deployment.** Services ran on Google Cloud Run in a staging project, with Cloud SQL, Memorystore and Secret Manager, and the front ends were served from Cloud Storage (R-15). Staging went up on 13 January 2026, and continuous deployment followed from 20 January. There is no production configuration.
 
 **Security notes at the snapshot.** Three findings in the code would have needed work before an agency's real data went in. Internal routes rely on GCP's controls alone: the application's own signature check exists but is bypassed on most of them, so there is one layer of defense where there could be two (K-01). That GCP configuration lived outside the repository, so this paper cannot verify it. Refresh tokens are not rotated or revocable, and the sign-in front end hands tokens to the others in the URL (K-04). And the key that encrypts Social Security numbers falls back to a development key when it is not configured (K-05).
 
@@ -301,7 +305,7 @@ Recover is large, and most of it is ordinary. These are the places where its des
 
 ## 8. What was built
 
-The status register, [`STATUS.md`](STATUS.md), lists 79 claims about Recover, each with its status and the files that show it. It was checked against the source code at commit `796a595`, not against the design documents in the repository, which in places describe more than was built.
+The status register, [`STATUS.md`](STATUS.md), lists 81 claims about Recover, each with its status and the files that show it. It was checked against the final source code of 9 March 2026, not against the design documents in the repository, which in places describe more than was built.
 
 The register uses five statuses:
 
@@ -321,11 +325,11 @@ What is not implemented is not all of one kind. Some of it was **deferred**: pla
 | Ledger, operations and automation | 5 | 4 | – | 1 | – |
 | Identity and the consumer view | 3 | 3 | 2 | 1 | 1 |
 | Contact rules | 2 | 5 | 1 | 4 | – |
-| Audit log | 3 | 3 | 3 | 1 | – |
+| Audit log | 5 | 3 | 2 | 1 | – |
 | Creditor records | 4 | – | 1 | – | – |
 | Management interface | 2 | 2 | – | – | – |
-| Front ends | 4 | 4 | 2 | – | – |
-| **Total** | **32** | **28** | **9** | **9** | **1** |
+| Front ends | 5 | 4 | 2 | – | – |
+| **Total** | **35** | **28** | **8** | **9** | **1** |
 
 The pattern follows the order of the work. Identity, the ledger, consumers, payments, email and SMS dispatch, creditor matching and the staff front ends were built first and are the most complete. The consumer portal's screens were built ahead of their connection to the services. Voice and audit were the last two contexts started, and most of what is designed but not built is there.
 
@@ -337,7 +341,7 @@ Each item below names the decision it revisits.
 
 **1. Position the architecture, but do not pay for it before the market does.** Many of Recover's choices were made for the system it would become, because routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards. That reasoning was sound, but it has a price: the future system had to be built, run and tested before any agency had used the present one. Voice, the audit archive and the model-written brief were begun before a single agency had worked a queue. A pilot with one agency, on a smaller shape of the system, would have shown which of those investments mattered. *(Sections 2 and 10.)*
 
-**2. Bounded contexts are not microservices.** The move to bounded contexts was right. Giving each one its own service and database at the same time was a separate choice, and it made every later boundary change expensive, because each boundary was also a network hop and a schema. I would keep the contexts as modules inside one application, with the boundaries enforced by the build, and split out only the parts that proved they needed to run apart: probably communications and audit. *(Section 4.1, constraint 5.)*
+**2. Bounded contexts are not microservices.** The move to bounded contexts was right. Giving each one its own service and database at the same time was a separate choice, and it made every later boundary change expensive, because each boundary was also a network hop and a schema. When the collectors' work queues moved out of the organizations context in December 2025, the move meant a new service, a new database, new clients and new events, not a new module. I would keep the contexts as modules inside one application, with the boundaries enforced by the build, and split out only the parts that proved they needed to run apart: probably communications and audit. *(Section 4.1, constraint 5.)*
 
 **3. Size a context by what it does, not by its name.** Communications looked like a utility. It turned out to be the largest context in the system, as section 2 describes. Before drawing a boundary, I would list every kind of message, who sends it and who receives it.
 
@@ -368,7 +372,7 @@ Selling it meant:
 
 Recover was being built toward a pilot with agency staff. Before one could start, voice, bankruptcy handling and payment reconciliation had to be finished, and an agency's own Twilio and Stripe accounts connected. A pilot also needed money and connections Recover did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 8). And I did not want to give my working life to that one product.
 
-So Recover stopped there, before launch, and I shut its environments down in May 2026. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
+So Recover stopped there, before launch. Development ended in March 2026, and I shut its environments down in May. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
 
 What Recover left behind was a way of working: state each claim with its evidence, and state what was not built as plainly as what was.
 

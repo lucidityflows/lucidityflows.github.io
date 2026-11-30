@@ -1,6 +1,6 @@
 ## 8. What was built
 
-The status register, [`STATUS.md`](STATUS.md), lists 79 claims about Recover, each with its status and the files that show it. It was checked against the source code at commit `796a595`, not against the design documents in the repository, which in places describe more than was built.
+The status register, [`STATUS.md`](STATUS.md), lists 81 claims about Recover, each with its status and the files that show it. It was checked against the final source code of 9 March 2026, not against the design documents in the repository, which in places describe more than was built.
 
 The register uses five statuses:
 
@@ -20,11 +20,11 @@ What is not implemented is not all of one kind. Some of it was **deferred**: pla
 | Ledger, operations and automation | 5 | 4 | – | 1 | – |
 | Identity and the consumer view | 3 | 3 | 2 | 1 | 1 |
 | Contact rules | 2 | 5 | 1 | 4 | – |
-| Audit log | 3 | 3 | 3 | 1 | – |
+| Audit log | 5 | 3 | 2 | 1 | – |
 | Creditor records | 4 | – | 1 | – | – |
 | Management interface | 2 | 2 | – | – | – |
-| Front ends | 4 | 4 | 2 | – | – |
-| **Total** | **32** | **28** | **9** | **9** | **1** |
+| Front ends | 5 | 4 | 2 | – | – |
+| **Total** | **35** | **28** | **8** | **9** | **1** |
 
 The pattern follows the order of the work. Identity, the ledger, consumers, payments, email and SMS dispatch, creditor matching and the staff front ends were built first and are the most complete. The consumer portal's screens were built ahead of their connection to the services. Voice and audit were the last two contexts started, and most of what is designed but not built is there.
 

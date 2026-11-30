@@ -15,6 +15,6 @@ Selling it meant:
 
 Recover was being built toward a pilot with agency staff. Before one could start, voice, bankruptcy handling and payment reconciliation had to be finished, and an agency's own Twilio and Stripe accounts connected. A pilot also needed money and connections Recover did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 8). And I did not want to give my working life to that one product.
 
-So Recover stopped there, before launch, and I shut its environments down in May 2026. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
+So Recover stopped there, before launch. Development ended in March 2026, and I shut its environments down in May. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
 
 What Recover left behind was a way of working: state each claim with its evidence, and state what was not built as plainly as what was.

@@ -4,7 +4,7 @@ Recover served five kinds of people, and each had a front end built around their
 
 ### 5.1 Platform operations (`ui-ops`)
 
-For the people who run Recover itself. It onboards agencies and their first administrator, manages roles and permissions, curates the platform-wide creditor list, reviews outbound communications in a sandbox, and shows the health of the system (R-67). Platform staff act across agencies, so their actions carry an audit context of their own.
+For the people who run Recover itself. It onboards agencies and their first administrator, manages roles and permissions, curates the platform-wide creditor list, reviews outbound communications in a sandbox, shows the health of the system, and searches and exports the audit log (R-67, R-81). Platform staff act across agencies, so their actions carry an audit context of their own.
 
 ### 5.2 Agency managers (`ui-managers`)
 
@@ -14,7 +14,7 @@ For an agency's administrators, managers and team leads. It was designed around 
 - **Inventory:** portfolio import, and the creditor conflicts that the matcher in section 4.5 sends to a person.
 - **Rules:** the agency's contact settings (R-65).
 - **Roster:** teams, members, roles and permissions (R-63).
-- **Strategy** and **Auditing:** collection strategies, and requests for audit records.
+- **Strategy** and **Auditing:** collection strategies, and requests for audit packages, which the audit context builds in the background (R-80, R-81).
 
 Most of it is connected to the services; some panels still run on sample data (R-68). The design also included a morning brief: a summary of the previous day's audit records, raising compliance concerns while they could still be fixed rather than found in an audit. The brief depended on the audit archive, and was designed but not built (R-69).
 

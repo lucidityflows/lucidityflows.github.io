@@ -1,4 +1,6 @@
-# Recover — Status register at commit `796a595` (Draft 0.1)
+# Recover — Status register (Draft 0.2)
+
+Statuses describe the final code in the private repository, as of 9 March 2026. Paths refer to the public copy at commit `796a595`, which was cleaned of deployment details before publication; where the public copy differs from the final code, the row says so.
 
 Every row was checked against the **source code** at `lucidityflows/verichron-recover@796a595`, not against `docs/` or `recent-docs/`. Paths are relative to the repo root. Line numbers are approximate (±2).
 
@@ -9,7 +11,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 - **Not built**: neither code nor a working stub.
 - **Not measured**: a quantity no one has measured.
 
-Status records whether the behavior exists in the code at the referenced commit. It is not a measure of production readiness, security assurance, performance or customer validation.
+Status records whether the behavior exists in the final code. It is not a measure of production readiness, security assurance, performance or customer validation.
 
 **Context** is the author's account of where each unfinished item stood in the development plan. Unlike the status, it cannot be checked against the code.
 
@@ -37,10 +39,10 @@ Status records whether the behavior exists in the code at the referenced commit.
 | R-09 | HMAC-SHA256 signing of internal service calls with a replay window | Partial | By design | `packages/security/src/hmac-signer.ts:45-119`; `packages/auth/src/guards/jwt.guard.ts:25-67` | Signing and verification exist, and the orchestrator signs its calls, but 13 of 16 internal controllers are marked `@Public()`, which skips it; access to internal routes was left to GCP's controls. See K-01. |
 | R-10 | Real-time notifications over Socket.IO with a Redis adapter | Implemented | — | `apps/api-organizations/src/realtime/redis-io.adapter.ts:14-40`; `realtime.gateway.ts` | JWT handshake; per-org and per-user rooms. |
 | R-11 | MongoDB for communication logs | Implemented | In progress | `apps/api-communications/src/logs/schemas/communication-log.schema.ts` | The 7-year TTL index is commented out (`:260`). |
-| R-12 | CI: lint, build/typecheck, unit tests, API journey tests | Implemented | — | `.github/workflows/ci.yml` | Unit tests run for 6 of 12 services. 29 API journey tests run against a Docker stack. `eslint --fix` in CI auto-fixes rather than fails. |
+| R-12 | CI: lint, build/typecheck, unit tests, API journey tests | Implemented | — | `.github/workflows/ci.yml` | Unit tests run for 6 of 12 services. 29 API journey-test files, 158 cases, run against a Docker stack; 2 cases are skipped (the full consumer lifecycle, and one delayed-email dunning case). `eslint --fix` in CI auto-fixes rather than fails. |
 | R-13 | Unit test coverage | Partial | — | `apps/api-*/src/**/*.spec.ts` | About 46 spec files: users 11, debtors 11, organizations 10, debts 8, audits 2, communications 2, automations 1, workflows 1. Analytics, collectors, transactions and voice have 0. UIs and packages have 0. |
 | R-14 | UI end-to-end tests | Not built | — | `e2e/ui-journeys/auth.spec.ts` | One Playwright test (invalid login), not run in CI. 87 test-case specs exist as Markdown only. |
-| R-15 | Staging deployment on Cloud Run | Implemented | — | `scripts/deploy-all-staging.sh`; `.github/workflows/cd-staging.yml` | No production configuration exists. The CD workflow has no test step and omits `api-audits` from its build matrix. |
+| R-15 | Staging deployment on Cloud Run | Implemented | — | `scripts/deploy-all-staging.sh`; `.github/workflows/cd-staging.yml` | Staging deployed on 13 January 2026; continuous deployment from 20 January. No production configuration exists. The CD workflow has no test step and omits `api-audits` from its build matrix. |
 | R-79 | Voice and payments run on each agency's own Twilio and Stripe accounts | Partial | In progress | `apps/api-voice/src/twilio-config/`; `apps/api-organizations/src/settings/dto/full-settings.dto.ts:156-182` | Per-agency Twilio configuration is stored by the voice context, and each agency's settings hold Stripe and Twilio keys. The Stripe gateway still uses one platform key (`apps/api-transactions/src/gateways/stripe/stripe.service.ts:31`). |
 | R-75 | Developer tooling for one person | Implemented | — | `e2e/cli.ts`; `scripts/vops.js` | Full-stack setup, migration, seeding and tests; a menu for deployment, databases, seeding, secrets and scaling services to zero. |
 | R-76 | Analytics assembled across services | Implemented | — | `apps/api-analytics/src/dashboards/*/orchestrators/` | 14 orchestrators (dashboard summary, recovery trends, portfolio performance, geographic flows, leaderboards, debtor focus and others) build views from several contexts without cross-database queries. |
@@ -102,8 +104,9 @@ Status records whether the behavior exists in the code at the referenced commit.
 | R-51 | Actor snapshot instead of user foreign key | Implemented | — | `apps/api-audits/src/storage/entities/audit-log.entity.ts:40` | |
 | R-52 | Minimal old/new change deltas | Partial | Defect | `apps/api-audits/src/ingestion/listeners/domain-events.listener.ts:70-73` | Often synthetic (e.g. `DEBT.UPDATED` always has `old: null`). |
 | R-53 | Every service's events are audited | Partial | In progress | `apps/api-audits/src/ingestion/listeners/` | 19 of 181 event types. Not audited: auth, communications (including blocks), voice, debtors, collectors, workflows, automations. |
-| R-54 | Monthly range partitions | Partial | In progress | `apps/api-audits/migrations/1769378196773-InitialSchema.ts:42-70` | Fixed partitions for Jan–Apr 2026 only; partition maintenance is a stub. |
-| R-55 | Archive to Parquet in GCS after 90 days; BigQuery external tables | Designed only | In progress | `apps/api-audits/src/audits/audits.service.ts:374-428` | Simulated: writes metadata rows with a made-up object key and checksum. Nothing is uploaded or detached. |
+| R-54 | Monthly range partitions | Implemented | — | `apps/api-audits/migrations/1769378196773-InitialSchema.ts:42-70`; `apps/api-audits/src/audits/audits.service.ts` | Initial partitions for January–April 2026; a maintenance step creates partitions six months ahead, run on demand and by the archive lifecycle. Final code; the public copy has a stub here. |
+| R-55 | Archive after 90 days | Partial | In progress | `apps/api-audits/src/audits/audits.service.ts` | Each month older than 90 days is exported to a JSONL file with a SHA-256 checksum, recorded in an archive table and read back for queries beyond the live database. Cloud Storage, Parquet and BigQuery were not done. Final code; the public copy simulates this step. |
+| R-80 | Audit packages built in the background | Implemented | — | `apps/api-audits/src/audits/audits.service.ts` | A worker claims jobs from a PostgreSQL table with `FOR UPDATE SKIP LOCKED`, retries stalled ones up to three times after a timeout, and records a SHA-256 checksum for each package. Final code; not in the public copy. |
 | R-56 | 7-year retention | Designed only | In progress | — | Depends on R-55. |
 | R-57 | Nightly AI compliance brief | Designed only | In progress | `apps/api-audits/src/audits/audits.service.ts:488-557` | A SQL count of `%FAILED%` / `%ERROR%` actions, triggered manually. No scheduler, BigQuery or LLM. |
 
@@ -141,22 +144,23 @@ Status records whether the behavior exists in the code at the referenced commit.
 | R-73 | Consumer portal: cross-agency view, contact preferences per agency, debt validation, negotiation, calm design | Partial | Deferred | `apps/ui-consumers/src/features/` | Screens built (dashboard, journey map, validation vault, negotiation wizard); apart from sign-in, not yet connected to the services. |
 | R-77 | Shared sign-in front end that hands each person to the right front end | Implemented | — | `apps/ui-auth/src/` | Hand-off passes tokens in the URL (K-04). |
 | R-78 | Public product site | Implemented | — | `apps/ui-marketing/src/` | |
+| R-81 | Audit screens: log search, pagination and CSV export (`ui-ops`); audit request center and reports (`ui-managers`) | Implemented | — | `apps/ui-ops/src/features/system/AuditLogPage.tsx`; `apps/ui-managers/src/features/auditing/` | Final code; the public copy has earlier, smaller versions. |
 | R-74 | Debt validation answered in minutes rather than weeks | Designed only | Deferred | — | A design goal; never measured. |
 
 ## Summary counts
 
 | Status | Rows |
 |---|---|
-| Implemented | 32 |
+| Implemented | 35 |
 | Partial | 28 |
-| Designed only | 9 |
+| Designed only | 8 |
 | Not built | 9 |
 | Not measured | 1 |
-| **Total** | **79** |
+| **Total** | **81** |
 
 | Context of rows not implemented | Rows |
 |---|---|
-| In progress | 16 |
+| In progress | 15 |
 | Deferred | 5 |
 | Defect | 8 |
 | By design | 3 |
@@ -173,7 +177,7 @@ Recover's environments were shut down in May 2026, and nothing described here is
 | ID | Defect | Cause | What fixing it would take |
 |---|---|---|---|
 | K-01 | Internal routes rely on GCP's controls alone. The application's HMAC check exists but is skipped on 13 of 16 internal controllers, which are `@Public()`. The load balancer does not serve `/internal/*` routes. Access to the services themselves was set in GCP's configuration, which is not in the repository and is not verified here; the deploy scripts pass `--allow-unauthenticated` and do not set ingress, so the repository alone does not show that control. No test exercises `/internal/*` routes. | The route refactor moved access control for service-to-service calls from the application to GCP. Leftovers remain in the code: some service clients do not sign their calls (e.g. `apps/api-collectors/src/core/services/teams-client.service.ts`), and three front ends still contain calls to internal routes that the load balancer does not serve. | Keep the GCP controls and restore the application check as a second layer: send every service call through the signing client, remove `@Public()` from internal controllers, delete the leftover front-end calls, and record the ingress setting in the deploy scripts. |
-| K-02 | Audit partitions exist only for January–April 2026, with no default partition, and partition maintenance is a stub. A database built from the migrations would reject audit rows dated from 1 May 2026. | The partitions covered the life of the staging environment, which was shut down in May 2026. Automated partition creation was part of the unfinished archival work (R-55). | Add a default partition, or create partitions ahead in the maintenance job. |
+| K-02 | The migrations create audit partitions only for January–April 2026, with no default partition. Later partitions are created by a maintenance step, not by a migration or a schedule, so a database built from the migrations alone rejects audit rows from 1 May 2026 until that step runs. | The initial partitions covered the life of the staging environment; the maintenance step was added with the archive work in March 2026. | Run the maintenance step on a schedule, or add a default partition. |
 | K-03 | The assignment orchestrator calls `/internal/collectors/{workload,skills,territories}`; the controller serves `/internal/collectors/profiles/...`. | Paths changed in the route refactor; this caller was not updated. | Update the three paths. Until then, skill, territory and workload strategies fall back to round-robin. |
 | K-04 | Refresh tokens are returned in the response body, are not rotated or revocable, and the sign-in front end passes tokens to other front ends in the URL fragment. | The cross-front-end sign-in flow was built before the token design was finished. | HttpOnly refresh cookie, rotation on use, a revocation list, and a code exchange instead of tokens in the URL. |
 | K-05 | The SSN encryption key falls back to a hard-coded development key when the environment variable is unset. | A development convenience never removed. | Fail at startup when the key is unset; use Cloud KMS. |

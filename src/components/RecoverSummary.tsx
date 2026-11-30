@@ -3,7 +3,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import {
   AUTHOR_PROFILE,
   RECOVER_STATUS,
-  RECOVER_STATUS_COMMIT,
+  RECOVER_FINAL_CODE_DATE,
 } from '../data/whitepaperData';
 
 interface RecoverSummaryProps {
@@ -73,7 +73,7 @@ export const RecoverSummary: React.FC<RecoverSummaryProps> = ({ onBackHome }) =>
           An earlier Verichron Inc. project, built and not taken to market
         </p>
         <p className="text-xs font-mono text-stone-500">
-          {AUTHOR_PROFILE.name} · Summary · Describes the repository at commit {RECOVER_STATUS_COMMIT}
+          {AUTHOR_PROFILE.name} · Summary · Describes the final code of {RECOVER_FINAL_CODE_DATE}
         </p>
       </header>
 
@@ -113,7 +113,7 @@ export const RecoverSummary: React.FC<RecoverSummaryProps> = ({ onBackHome }) =>
       <section className="space-y-4">
         <h2 className="font-serif-editorial text-2xl text-stone-900">What was built</h2>
         <p className="text-sm text-stone-700 leading-relaxed">
-          Each claim about Recover was checked against its source code at commit {RECOVER_STATUS_COMMIT}, not against
+          Each claim about Recover was checked against its final source code of {RECOVER_FINAL_CODE_DATE}, not against
           the design documents in the repository, which in places describe more than was built.
         </p>
         <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
