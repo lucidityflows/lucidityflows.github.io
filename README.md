@@ -1,6 +1,6 @@
-# Robert Torres — Systems Architecture Portfolio & Monograph Archive
+# Robert Torres — Engineering Portfolio
 
-Source repository for **[https://lucidityflows.github.io](https://lucidityflows.github.io)**, the personal engineering portfolio and architectural monograph archive of **Robert Torres** (Founder & Lead Systems Architect, [Verichron Inc.](https://verichroninc.com)).
+Source repository for **[https://lucidityflows.github.io](https://lucidityflows.github.io)**, the personal engineering portfolio of **Robert Torres** (Founder & Lead Systems Architect, [Verichron Inc.](https://verichroninc.com)).
 
 ---
 
@@ -13,15 +13,11 @@ Source repository for **[https://lucidityflows.github.io](https://lucidityflows.
      - *[Verichron: Implementation Mechanics](https://verichroninc.com/implementation-mechanics)*
      - *[Verichron: Claims and Evidence](https://verichroninc.com/claims-and-evidence)*
 
-2. **Featured Architectural Monograph (`VR-ARC-2026-01`)**:
-   - *Verichron Recover: Architecting a Multi-Tenant Enterprise FinTech SaaS with Proactive Regulatory Gating*.
-   - A 6-chapter interactive case study documenting the 12-microservice, 6-microfrontend reference architecture published at **[`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover)**, including three contextual interactive diagrams:
-     - **Figure 1.1**: 12-API, 6-MFE & Shared Contract Monorepo Topology Explorer
-     - **Figure 3.1**: Tri-Tier JWT Authorization & Redis CQRS Read-Model Projection
-     - **Figure 4.1**: *"Block, Don't Flag"* Runtime Regulatory Gatekeeper Simulator (`POST /compliance/check`)
+2. **Recover** (earlier project, not launched):
+   - A summary of Recover, a multi-tenant debt recovery platform built from June 2025 and not taken to market, with a status table of what was built, checked against the code in **[`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover)**. A full architecture retrospective will follow the Verichron 1.0 release.
 
 3. **Selected Open Repositories**:
-   - **[`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover)** — Multi-tenant enterprise FinTech SaaS reference architecture.
+   - **[`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover)** — Recover: multi-tenant debt recovery platform (12 NestJS services, 6 React front ends, GCP Pub/Sub). Not launched; code public.
    - **[`lucidityflows/debian-ci-hardening`](https://github.com/lucidityflows/debian-ci-hardening)** — Zero-trust Debian host hardening, tested Go HMAC-SHA256 webhook gatekeeper, and Woodpecker CI bootstrap.
    - **[`lucidityflows/lucid-vigil`](https://github.com/lucidityflows/lucid-vigil)** — Go host security telemetry proof-of-concept featuring **Scribe**, an append-only SHA-256 hash-chained chain-of-custody ledger.
 
