@@ -12,9 +12,9 @@ import {
   VERICHRON_PUBLICATIONS,
   EDUCATION_SUMMARY,
 } from './data/whitepaperData';
-import { RecoverWhitepaper } from './components/RecoverWhitepaper';
+import { RecoverSummary } from './components/RecoverSummary';
 
-type ViewMode = 'home' | 'whitepaper' | 'projects';
+type ViewMode = 'home' | 'recover' | 'projects';
 
 export function App() {
   const [view, setView] = useState<ViewMode>('home');
@@ -53,15 +53,15 @@ export function App() {
               Overview
             </button>
             <button
-              onClick={() => navigate('whitepaper')}
+              onClick={() => navigate('recover')}
               className={`px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
-                view === 'whitepaper'
+                view === 'recover'
                   ? 'bg-stone-900 text-white'
                   : 'text-stone-700 hover:text-stone-900 hover:bg-stone-200/50'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Verichron Recover White-Paper</span>
+              <span>Recover</span>
             </button>
             <button
               onClick={() => navigate('projects')}
@@ -79,8 +79,8 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {view === 'whitepaper' && (
-          <RecoverWhitepaper onBackHome={() => navigate('home')} />
+        {view === 'recover' && (
+          <RecoverSummary onBackHome={() => navigate('home')} />
         )}
 
         {view === 'home' && (
@@ -88,7 +88,7 @@ export function App() {
             {/* Personal Architect Introduction */}
             <section className="space-y-6">
               <div className="text-xs font-mono uppercase tracking-widest text-stone-500">
-                Personal Portfolio &amp; Architectural Monograph Archive
+                Personal Portfolio &amp; Engineering Writing
               </div>
 
               <h1 className="font-serif-editorial text-3xl sm:text-5xl text-stone-900 leading-[1.18] tracking-tight">
@@ -96,7 +96,7 @@ export function App() {
               </h1>
 
               <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-3xl">
-                I am the Founder of <strong className="text-stone-900 font-medium">Verichron Inc.</strong>, where our primary focus is preparing our flagship commercial product—<strong>Verichron</strong>, an air-gapped iOS digital forensics workbench—for initial release at{' '}
+                I am the Founder of <strong className="text-stone-900 font-medium">Verichron Inc.</strong>, where our primary focus is preparing our flagship commercial product—<strong>Verichron</strong>, an offline-by-design iOS digital forensics workbench—for its 1.0 release at{' '}
                 <a
                   href={AUTHOR_PROFILE.website}
                   target="_blank"
@@ -109,7 +109,7 @@ export function App() {
               </p>
 
               <p className="text-base text-stone-600 leading-relaxed max-w-3xl">
-                This separate personal site serves as an engineering notebook and architectural archive—most notably housing the complete technical white-paper for my previous product concept, <strong className="text-stone-900 font-medium">Verichron Recover</strong>.
+                This personal site collects my engineering work and writing, including a summary of <strong className="text-stone-900 font-medium">Recover</strong>, an earlier product I built and chose not to launch.
               </p>
 
               {/* Subtle Contact & Links Row */}
@@ -176,72 +176,39 @@ export function App() {
               </p>
             </section>
 
-            {/* Featured Monograph Invitation Card (Clean, Approachable Editorial Style) */}
+            {/* Recover Summary Card */}
             <section className="rounded-2xl border border-stone-200 bg-white p-7 sm:p-10 shadow-xs space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
                 <span className="text-xs font-mono uppercase tracking-wider text-stone-500">
-                  Featured Architectural White-Paper • VR-ARC-2026-01
+                  Earlier project • Not launched
                 </span>
                 <span className="text-xs font-mono text-stone-500">
-                  6 Chapters + 3 Interactive Diagrams
+                  Code public on GitHub
                 </span>
               </div>
 
               <div className="space-y-3 max-w-2xl">
                 <h2 className="font-serif-editorial text-2xl sm:text-3xl text-stone-900 leading-snug">
-                  Verichron Recover: Multi-Tenant Enterprise Debt Collection SaaS Architecture
+                  Recover: a multi-tenant debt recovery platform
                 </h2>
                 <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-                  Before focusing exclusively on digital forensics, I brought a 12-microservice, 6-microfrontend enterprise FinTech SaaS close to release and made the strategic decision not to go to market. This monograph documents the system&apos;s domain boundaries, proactive regulatory compliance gating, and cryptographic audit design.
+                  Before Verichron, I built Recover: 12 services organized as bounded contexts, a front end for each of its five audiences, identity across agencies with different roles and permissions, contact rules checked on the server at the moment of sending, and a hash-chained audit log built from domain events. It was being built toward a pilot with three small agencies when I decided not to launch it. An account of why I built it, why it stopped and what it taught me, with a technical paper behind it.
                 </p>
-              </div>
-
-              {/* Clean Chapter Preview List */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-stone-700">
-                <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80">
-                  <div className="font-mono text-[11px] text-stone-400">Chapters 01 – 02</div>
-                  <div className="font-semibold text-stone-900 mt-0.5">
-                    12 Bounded Contexts &amp; The &ldquo;Pure Debt&rdquo; Ledger
-                  </div>
-                  <p className="text-stone-600 mt-1">
-                    Eliminating database write-amplification by separating financial chain-of-title from tactical collector queues.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80">
-                  <div className="font-mono text-[11px] text-stone-400">Chapters 03 – 04</div>
-                  <div className="font-semibold text-stone-900 mt-0.5">
-                    Sub-5ms Consumer CQRS &amp; &ldquo;Block, Don&apos;t Flag&rdquo;
-                  </div>
-                  <p className="text-stone-600 mt-1">
-                    Cross-agency consumer self-service via Redis CQRS and runtime FDCPA / CFPB Reg F pre-flight hardware locking.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 sm:col-span-2">
-                  <div className="font-mono text-[11px] text-stone-400">Chapters 05 – 06</div>
-                  <div className="font-semibold text-stone-900 mt-0.5">
-                    7-Year Hash-Chained Parquet Audits &amp; Vertex AI Entity Resolution
-                  </div>
-                  <p className="text-stone-600 mt-1">
-                    Solving the &ldquo;Ghost User&rdquo; and storage bloat problems with 90-day PostgreSQL partition offloads to BigQuery and Global/Local creditor matching.
-                  </p>
-                </div>
               </div>
 
               <div className="pt-2">
                 <button
-                  onClick={() => navigate('whitepaper')}
+                  onClick={() => navigate('recover')}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium transition cursor-pointer"
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span>Read the Interactive White-Paper</span>
+                  <span>Read the summary</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </section>
 
-            {/* Companion Commercial Trilogy: Verichron White-Papers (Published on verichroninc.com) */}
+            {/* Verichron paper series (verichroninc.com) */}
             <section className="space-y-5 pt-2">
               <div className="border-b border-stone-200 pb-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
                 <div>
@@ -258,13 +225,13 @@ export function App() {
                   rel="noreferrer"
                   className="text-xs font-mono text-stone-600 hover:text-stone-900 inline-flex items-center gap-1"
                 >
-                  <span>Published on verichroninc.com</span>
+                  <span>verichroninc.com</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
 
               <p className="text-sm text-stone-600 leading-relaxed max-w-3xl">
-                Alongside the standalone <em>Verichron Recover</em> SaaS architecture archived on this site, I have authored a three-part technical white-paper series for our flagship iOS digital forensics workbench, <strong className="text-stone-900 font-medium">Verichron</strong>, published directly on the product site:
+                I have written a three-part technical paper series on our flagship iOS digital forensics workbench, <strong className="text-stone-900 font-medium">Verichron</strong>, on the product site:
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -332,10 +299,10 @@ export function App() {
                     <div className="shrink-0">
                       {proj.id === 'verichron-recover' ? (
                         <button
-                          onClick={() => navigate('whitepaper')}
+                          onClick={() => navigate('recover')}
                           className="text-xs font-mono text-stone-900 underline hover:text-stone-600 cursor-pointer"
                         >
-                          Read Monograph →
+                          Read summary →
                         </button>
                       ) : (
                         proj.link && (
@@ -368,7 +335,7 @@ export function App() {
                 Selected Systems &amp; Engineering Work
               </h1>
               <p className="text-base text-stone-600">
-                Commercial products, reference architectures, and host security tooling designed and built by {AUTHOR_PROFILE.name}.
+                Commercial products, earlier systems, and host security tooling designed and built by {AUTHOR_PROFILE.name}.
               </p>
             </div>
 
@@ -419,10 +386,10 @@ export function App() {
 
                     {proj.id === 'verichron-recover' ? (
                       <button
-                        onClick={() => navigate('whitepaper')}
+                        onClick={() => navigate('recover')}
                         className="text-xs font-mono font-medium text-stone-900 underline cursor-pointer"
                       >
-                        Open Technical White-Paper →
+                        Read summary →
                       </button>
                     ) : (
                       proj.link && (
@@ -459,7 +426,7 @@ export function App() {
               {AUTHOR_PROFILE.organization}
             </a>
           </div>
-          <div className="flex items-center gap-5 font-mono">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono">
             <a
               href={AUTHOR_PROFILE.githubPersonal}
               target="_blank"
