@@ -23,6 +23,8 @@ At the same time, the data model showed where it would not hold up. The problem 
 
 Whether Recover was to grow or be scaled back, it needed to be restructured. I chose to restructure around the domain: data normalized within each context, contexts kept apart, and the events that pass between them used as the source of the audit log.
 
+The plan was staged. A pilot with agency staff came first: managers and collectors, on the core contexts, with voice and payments running on each agency's own Twilio and Stripe accounts so that Recover would never hold an agency's money or numbers. The consumer portal and the audit archive were to follow. Many choices in this paper were made before launch on purpose: routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards.
+
 I also chose to give each context its own service and its own database. Bounded contexts do not require that; they can live as modules inside one application. Separate services were partly a deliberate exploration of event-driven design at full scale, and they were not the shortest path to a pilot. Section 4 describes the result. Section 9 says what that choice cost and what I would do differently.
 
 ---

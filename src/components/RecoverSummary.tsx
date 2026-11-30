@@ -16,16 +16,16 @@ const IS_AND_IS_NOT: { title: string; body: string }[] = [
     body: 'Agencies cannot see each other’s data. A consumer can see their own debts across every agency that holds one.',
   },
   {
-    title: 'Prevents, rather than reports, for email and SMS.',
-    body: 'Those are checked on the server at the moment they are sent. Voice calls and letters are not yet checked, and nothing covers contact made outside the platform.',
+    title: 'Prevents, rather than reports, for collection email and SMS.',
+    body: 'Those are checked on the server at the moment they are sent. Voice calls were not yet checked, letters were not built, and nothing covers contact made outside the platform.',
   },
   {
     title: 'A record, not a verdict.',
     body: 'The audit log shows whether part of an entity’s history was changed. Whether that history is evidence of anything is for someone else to decide.',
   },
   {
-    title: 'Close to a pilot, not to a launch.',
-    body: 'It ran in a staging environment on Google Cloud Run with seeded data. It never served a customer.',
+    title: 'Built toward a pilot, not a launch.',
+    body: 'The pilot was for agency staff. Recover ran in a staging environment on Google Cloud Run with seeded data until May 2026. It never served a customer.',
   },
 ];
 
@@ -88,14 +88,14 @@ export const RecoverSummary: React.FC<RecoverSummaryProps> = ({ onBackHome }) =>
           Its answer was a set of bounded contexts, each owning its own data and learning about the others through
           events, with contact rules checked at the moment of dispatch and the same events kept as a hash-chained audit
           log. It began as software for a collection agency of my own, moved into development in June 2025, and became
-          the product Verichron Inc. was founded to launch in January 2026. I decided not to launch it. The core
-          contexts were close to a pilot; voice and audit, the last two started, were early.
+          the product Verichron Inc. was founded to launch in January 2026. I decided not to launch it. It was being
+          built in stages toward a pilot with agency staff; the consumer portal was planned for after it.
         </p>
         <p>
           What worked best was the foundation: identity across agencies with different roles and permissions, events
           between contexts, analytics assembled across services, and end-to-end tests that run the whole stack. On top
-          of it sat five front ends, each built for one audience: platform staff, agency managers, collectors working
-          in two different ways, consumers, and prospective customers.
+          of it sat six front ends: a shared sign-in, and one for each audience: platform staff, agency managers,
+          collectors working in two different ways, consumers, and prospective customers.
         </p>
       </section>
 

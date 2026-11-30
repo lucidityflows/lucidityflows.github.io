@@ -166,14 +166,14 @@ export interface RecoverStatusRow {
 export const RECOVER_STATUS_COMMIT = '796a595';
 
 export const RECOVER_STATUS: RecoverStatusRow[] = [
-  { area: 'Structure and infrastructure', implemented: 9, partial: 6, designedOnly: 0, notBuilt: 2 },
+  { area: 'Structure and infrastructure', implemented: 9, partial: 7, designedOnly: 0, notBuilt: 2 },
   { area: 'Ledger, operations and automation', implemented: 5, partial: 4, designedOnly: 0, notBuilt: 1 },
   { area: 'Identity and the consumer view', implemented: 3, partial: 3, designedOnly: 2, notBuilt: 1 },
   { area: 'Contact rules', implemented: 2, partial: 5, designedOnly: 1, notBuilt: 4 },
   { area: 'Audit log', implemented: 3, partial: 3, designedOnly: 3, notBuilt: 1 },
   { area: 'Creditor records', implemented: 4, partial: 0, designedOnly: 1, notBuilt: 0 },
   { area: 'Management interface', implemented: 2, partial: 2, designedOnly: 0, notBuilt: 0 },
-  { area: 'Front ends', implemented: 2, partial: 4, designedOnly: 2, notBuilt: 0 },
+  { area: 'Front ends', implemented: 4, partial: 4, designedOnly: 2, notBuilt: 0 },
 ];
 
 export const OTHER_PROJECTS: EngineeringProject[] = [
@@ -204,7 +204,7 @@ export const OTHER_PROJECTS: EngineeringProject[] = [
     summary:
       'A multi-tenant platform for collection agencies, with a self-service portal for consumers: 12 NestJS services organized as bounded contexts, 6 React front ends, and GCP Pub/Sub events between them. Contact rules for email and SMS are checked on the server at the moment of sending, and domain events feed a per-entity SHA-256 hash-chained audit log.',
     architectureHighlights: [
-      'In development from June 2025; close to a pilot when I decided in 2026 not to launch it. Voice and audit, the last two contexts started, were early.',
+      'In development from June 2025 and built in stages toward a pilot with agency staff; I decided in 2026 not to launch it. The consumer portal was planned for after the pilot.',
       'A status register, checked against the code, lists what was built, what is partial and what was designed only.',
     ],
     techStack: ['NestJS (12 services)', 'React + Vite (6 front ends)', 'PostgreSQL', 'Redis', 'MongoDB', 'GCP Pub/Sub', 'Stripe', 'Vertex AI'],

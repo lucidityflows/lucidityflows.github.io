@@ -3,17 +3,19 @@
 *An earlier Verichron Inc. project, built and not taken to market*
 
 Robert Torres · Architecture retrospective · Draft 0.1 · ⟦TBD: date⟧
-Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover) at commit `796a595`
+Describes [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover) at commit [`796a595`](https://github.com/lucidityflows/verichron-recover/commit/796a5954522b0c9ac19bdc728ba1ca38fb300325). The repository was published as that single commit on 28 November 2026; its code reflects work through May 2026.
 
 ---
 
 ## Abstract
 
-Recover is a multi-tenant platform for agencies that collect consumer debt, with a self-service portal for the consumers themselves. It was built around three problems: contact rules checked only after the contact has been made, operational work that is written onto the financial record, and a consumer's debts that are spread across agencies which must not see each other's data. Its answer was a set of bounded contexts, each owning its own data and learning about the others through events, with contact rules checked at the moment of dispatch and the same events kept as a hash-chained audit log. Five front ends served five audiences: platform staff, agency managers, collectors, consumers and prospective customers. The core contexts reached a state close to a pilot. What worked best was the foundation: identity across agencies with different roles and permissions, events between contexts, analytics assembled across services, and end-to-end tests that run the whole stack. Voice and audit, the last two contexts started, were early, and Recover never served a customer. This paper explains five design decisions and the front ends built on them, points to the parts of the code most worth reading, lists what was built and what was not, and says what I would do differently.
+Recover is a multi-tenant platform for agencies that collect consumer debt, with a self-service portal for the consumers themselves. It was built around three problems: contact rules checked only after the contact has been made, operational work written onto the financial record, and a consumer's debts spread across agencies that must not see each other's data. Its answer was a set of bounded contexts, each owning its own data and learning about the others through events. Contact rules are checked on the server at the moment a message is sent, and selected events are kept in a per-entity, hash-linked audit log. Six front ends sit on top: a shared sign-in, and one for each of five audiences.
+
+Recover was built in stages toward a pilot with agency staff: managers and collectors. The parts shown working in a seeded staging environment are identity and isolation across agencies with different roles and permissions, events between contexts, analytics assembled across services, and 29 end-to-end journey tests that run the whole stack. Voice and payments were designed to run on each agency's own accounts, and the audit archive on dedicated infrastructure; all three were unfinished. The consumer portal was planned for after the pilot. Recover never served a customer. This paper explains five design decisions and the front ends built on them, points to the code most worth reading, records what was built, what was deferred and what was unfinished, and says what I would do differently.
 
 ## About this paper
 
-This paper is for engineers and reviewers who want to understand how a system was reasoned about before they read its code. It describes Recover as it stands in its public repository, at the commit named above, and states each part's limit beside it.
+This paper is for engineers and reviewers who want to understand how a system was reasoned about before they read its code. It describes Recover as it stands in its public repository, at the commit named above, and states each part's limit beside it. It is also a record. Recover was large, and much of its reasoning was never written down; this paper sets it down, so that it no longer depends on anyone's memory, including mine.
 
 It is not a product description, and it is not a compliance opinion. Regulations are cited as inputs to the design. Nothing here says that Recover, or any part of it, satisfies a regulation. That would be a finding for a regulator or a court, and Recover was never examined by either.
 
@@ -24,9 +26,9 @@ Section 8 summarizes what was built. Every claim in this paper has a row in the 
 **What Recover is, and what it is not:**
 
 - **Multi-tenant, with one deliberate exception.** Agencies cannot see each other's data. A consumer can see their own debts across every agency that holds one.
-- **Prevents, rather than reports, for email and SMS.** Those are checked on the server at the moment they are sent. Voice calls and letters are not yet checked, and nothing covers contact made outside the platform.
+- **Prevents, rather than reports, for collection email and SMS.** Those are checked on the server at the moment they are sent. Account email, such as password resets, is not. Voice calls were not yet checked, letters were not built, and nothing covers contact made outside the platform.
 - **A record, not a verdict.** The audit log shows whether part of an entity's history was changed. Whether that history is evidence of anything is for someone else to decide.
-- **Close to a pilot, not to a launch.** It ran in a staging environment on Google Cloud Run with seeded data until May 2026, when its environments were shut down. It never served a customer.
+- **Built toward a pilot, not a launch.** The pilot was for agency staff. Recover ran in a staging environment on Google Cloud Run with seeded data until May 2026, when its environments were shut down. It never served a customer.
 
 ## 1. The problem
 
@@ -34,7 +36,7 @@ Recover was built around three problems, and each became sharper once the platfo
 
 ### 1.1 Contact rules are checked after the contact
 
-US collection law limits when and how often a consumer may be contacted. The Fair Debt Collection Practices Act treats contact before 8 a.m. or after 9 p.m. at the consumer's location as presumptively inconvenient (15 U.S.C. §1692c(a)(1)). Regulation F presumes that more than seven calls about a debt within seven days is harassment (12 CFR 1006.14(b)(2)). A consumer can ask an agency to stop contacting them, or to stop using a particular channel. Some states add their own limits.
+US collection law limits when and how often a consumer may be contacted. The Fair Debt Collection Practices Act treats contact before 8 a.m. or after 9 p.m. at the consumer's location as presumptively inconvenient (15 U.S.C. §1692c(a)(1)). Under Regulation F, calling about a debt more than seven times within seven days, or within seven days of a telephone conversation about it, creates a rebuttable presumption that the collector has broken the ban on repeated or continuous calls (12 CFR 1006.14(b)(2)). A consumer can ask an agency to stop contacting them, or to stop using a particular channel. Some states add their own limits.
 
 Where these rules are checked in reports, they are checked after the call was placed or the message sent. A report can show that a rule was broken. It cannot stop it being broken.
 
@@ -75,6 +77,8 @@ At the same time, the data model showed where it would not hold up. The problem 
 
 Whether Recover was to grow or be scaled back, it needed to be restructured. I chose to restructure around the domain: data normalized within each context, contexts kept apart, and the events that pass between them used as the source of the audit log.
 
+The plan was staged. A pilot with agency staff came first: managers and collectors, on the core contexts, with voice and payments running on each agency's own Twilio and Stripe accounts so that Recover would never hold an agency's money or numbers. The consumer portal and the audit archive were to follow. Many choices in this paper were made before launch on purpose: routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards.
+
 I also chose to give each context its own service and its own database. Bounded contexts do not require that; they can live as modules inside one application. Separate services were partly a deliberate exploration of event-driven design at full scale, and they were not the shortest path to a pilot. Section 4 describes the result. Section 9 says what that choice cost and what I would do differently.
 
 ## 3. Constraints
@@ -101,7 +105,7 @@ Each decision below is set out the same way: the context, what was decided, what
 
 **Considered instead.** One debts table with the operational columns on it, partitioned or indexed for the morning rebuild. This is simpler, and for a single agency it would have been enough.
 
-**What followed.** The ledger is never written by queue changes; reassigning every account touches only the collectors context. The cost is that any screen needing both, such as a collector's view of one consumer, has to gather data from several contexts. Recover does this with a request-and-reply orchestrator over its message bus (R-08, R-19), which is a real piece of machinery to build and to reason about. The split also left a gap: the ledger does not yet update its own balance and last-payment fields from payment events (R-17).
+**What followed.** The ledger is never written by queue changes; reassigning every account touches only the collectors context. The cost is that any screen needing both, such as a collector's view of one consumer, has to gather data from several contexts. Recover does this with a request-and-reply orchestrator over its message bus (R-08, R-19), which is a real piece of machinery to build and to reason about. The split also left the reconciliation between the two unfinished. Payment outcomes do not yet update the ledger's balance and last-payment fields (R-17), and a payment plan counts a payment as made when the charge is queued, not when Stripe confirms it (R-25). The boundary is right; the financial workflow across it was not finished.
 
 ### 4.2 Three kinds of identity, and a read model for the consumer
 
@@ -125,11 +129,11 @@ The consumer's cross-agency list is served from a Redis read model in the debts 
 
 **Context.** Section 1.1: a rule checked afterwards does not prevent anything. Constraint 3: the check must run when the contact is made.
 
-**Decision.** The communications context checks every outbound email and SMS against the contact rules on the server, immediately before it is sent. A blocked message is logged, and an event records the block (R-36). The same rules are offered as a separate check that a user interface can call in advance, so that a screen can warn a collector before they try (R-40).
+**Decision.** The communications context checks every outbound collection email and SMS against the contact rules on the server, immediately before it is sent. Account email to staff and consumers, such as account creation and password resets, is sent without it. A blocked message is logged, and an event records the block (R-36). The same rules are offered as a separate check that a user interface can call in advance, so that a screen can warn a collector before they try (R-40).
 
 The rules that run today are:
 
-- **Calling hours:** 8:00 to 21:00 in the consumer's time zone (R-41).
+- **Permitted contact window:** 8:00 to 21:00 in the consumer's time zone, on every channel (R-41).
 - **Frequency:** no more than seven contacts in seven days, and a daily limit that defaults to three (R-42). This counts contacts on every channel, across all of a consumer's debts, which is stricter than Regulation F's presumption.
 - **Stop requests:** a general do-not-contact flag, and opt-out by channel (R-43).
 - **State limits:** Massachusetts, which allows two calls in seven days (R-44).
@@ -138,9 +142,9 @@ The rules that run today are:
 
 **What followed.** For email and SMS, a message that breaks one of these rules is not sent, whatever path it came from. The limits are as important as the rule:
 
-- **Voice is not checked.** The voice context does not call the rules, and its do-not-call check is a placeholder (R-38, R-39). Voice was one of the last two contexts started. Providing phone numbers to agencies carried its own compliance and cost requirements, so the design had each agency bring its own VoIP numbers; the work stopped before that was wired in.
-- **Letters are not built** (R-37).
-- **Bankruptcy does not stop contact.** Filings are modeled, but nothing acts on them (R-24, R-45).
+- **Voice is not checked yet.** Voice was in the pilot's scope. Providing phone numbers carried compliance and cost requirements of its own, so each agency was to bring its own Twilio account and numbers; the voice context stores that configuration per agency (R-79). No agency had connected one, and the voice context did not yet call the rules; its do-not-call check is a placeholder (R-38, R-39).
+- **Letters were planned, not built** (R-37).
+- **Bankruptcy does not stop contact yet.** It was in the pilot's scope. Filings are modeled and an event is published, but nothing acts on it (R-24, R-45).
 - **An agency's stricter settings are stored but not applied** (R-46).
 - **The time zone is the weakest input.** It comes from a preference on the consumer's record and defaults to UTC when that is empty (R-41). A missing time zone should block contact, not assume one. It is the first thing I would change.
 
@@ -148,7 +152,7 @@ The rules that run today are:
 
 **Context.** Constraint 4: audit records must outlive the people they describe. Section 2: by the time the contexts were redrawn, the events passing between them already described most of what happened in the system.
 
-**Decision.** The audit context records the events that other contexts publish, so no context needs its own audit write path. Each record keeps:
+**Decision.** The audit context records the events that other contexts publish, so no context needs its own audit write path. The highest-priority event types were wired first. Each record keeps:
 
 - a **snapshot of the actor** (identifier, name, role) rather than a reference to a user row, so a record still says who acted after that person's account is gone (R-51);
 - the **change** as a small before-and-after delta (R-52);
@@ -160,11 +164,13 @@ The chain runs per entity (agency, entity type, entity identifier), not across t
 
 **What followed.** Per-entity chains have no global write contention, and they match how an auditor asks: show me this account's history. Three limits follow from the design:
 
-- **Coverage is exactly the set of events the audit context subscribes to.** Today that is 19 of 181 event types. Sign-in, communications (including blocked messages), voice, collectors and automation are not yet recorded (R-53).
+- **Coverage is exactly the set of events the audit context subscribes to.** At the snapshot, that is the 19 highest-priority of 181 event types. Sign-in, communications (including blocked messages), voice, collectors and automation were to follow (R-53).
 - **The chain shows a partial edit, not a complete rewrite.** Nothing signs a chain head or anchors it outside the database, and no database rule forbids updates (R-50). Someone with write access to the audit database could rewrite an entity's history and recompute its chain.
 - **Some deltas are not real deltas.** Several events carry only the new value (R-52).
 
-Archival was designed and not built. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. The code records what such an archive would contain, but nothing is uploaded (R-55, R-56). This part could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57). The partitions themselves run from January to April 2026, the life of the staging environment; creating them ahead of time was part of the unfinished archival work (K-02).
+Three guarantees are worth keeping apart. **Integrity:** a record's content matches its hash. **Continuity:** each record links to the one before it. The verification endpoints check both. **Completeness and order** are a different matter. Events carry no ordering keys (R-06), so the chain follows the order in which the audit context accepted records, which can differ from the order in which things happened; and an event that never arrives leaves no gap to find. The chain shows that the history it holds has not been partly edited. It does not show that it is the whole history, in true order.
+
+Archival was in progress when development stopped. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. The code records what such an archive would contain, but nothing is uploaded (R-55, R-56). This part could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57). The partitions themselves run from January to April 2026, the life of the staging environment; creating them ahead of time was part of the unfinished archival work (K-02).
 
 ### 4.5 Shared creditor records, with a person deciding
 
@@ -173,15 +179,15 @@ Archival was designed and not built. The plan was to move partitions older than 
 **Decision.** A platform-wide list of creditors sits beside each agency's own creditor records, and a conflict queue sits between them (R-58). On import, each creditor name is compared with the platform list:
 
 - an exact match on the employer identification number (EIN) scores 100;
-- otherwise Vertex AI is asked to score the match (R-59).
+- otherwise Vertex AI is asked for a match score (R-59).
 
-Scores of 40 and above, in three bands (95 and above, 70 to 94, 40 to 69), create a conflict for a person to resolve. Below 40, the name is treated as new to that agency (R-60). Nothing is merged automatically, at any score. When the model is switched off, not configured or fails, a Levenshtein string distance is used instead, so an import never depends on the model being available (R-61).
+Scores of 40 and above, in three bands (95 and above, 70 to 94, 40 to 69), create a conflict for a person to resolve. Below 40, the name is treated as new to that agency (R-60). The bands are review thresholds chosen for the workflow, not calibrated probabilities that a match is correct. Nothing is merged automatically, at any score. When the model is switched off, not configured or fails, a Levenshtein string distance is used instead, so an import never depends on the model being available (R-61).
 
 **Considered instead.** Automatic merging above a high score. This saves work, but it lets a model change financial records without a person seeing it.
 
-**What followed.** The model only proposes, and a person decides. The bands decide how a conflict is presented, not whether a person sees it. The screen for bulk-approving high-confidence matches was designed, but runs on sample data (R-62).
+**What followed.** The model only proposes, and a person decides. The score decides how a conflict is presented, not whether a person sees it. The screen for bulk-approving high-confidence matches was designed, but runs on sample data (R-62).
 
-## 5. Five audiences, five front ends
+## 5. Five audiences, six front ends
 
 Recover served five kinds of people, and each had a front end built around their own work, with its own sign-in context and its own generated client. A shared sign-in front end issued the token and sent each person to the right one. The design idea behind all five was the same as behind the back end: each audience sees only what is theirs, presented for the work they do.
 
@@ -206,17 +212,17 @@ Most of it is connected to the services; some panels still run on sample data (R
 Collectors work in two different ways, so the collector front end has two ways of working:
 
 - **The workbench** is for the collector who prepares. It gathers one consumer's debts, history, notes and payment options into a single view, with a negotiation panel beside it, so that a call can be planned before it is made (R-70).
-- **Flow state** is for the collector who works call after call. Calls follow one another, the most relevant details appear as each call begins, and a short countdown leads into the next, so a collector paid on commission can move straight on (R-71). It relies on the voice context, which was early (section 4.3).
+- **Flow state** is for the collector who works call after call. Calls follow one another, the most relevant details appear as each call begins, and a short countdown leads into the next, so a collector paid on commission can move straight on (R-71). It relies on the voice context, which was in the pilot's scope but awaited each agency's own Twilio account (section 4.3).
 
 Both share a queue, disposition logging and the start of a performance layer: a daily progress ring, a streak counter and server-side goals, the first pieces of a design meant to make the work measurable and rewarding (R-72).
 
 ### 5.4 Consumers (`ui-consumers`)
 
-The consumer portal turned the platform's multi-tenancy around for the consumer's benefit. Agencies are kept apart from each other; the consumer is the one person who may see across them. The design lets a consumer see every debt they owe on the platform in one place, manage their own contact preferences with each agency, request validation of a debt (15 U.S.C. §1692g) and follow it as it is answered, aiming at minutes rather than the weeks a letter takes, and negotiate a settlement or a payment plan.
+The consumer portal was planned for after the pilot, which was for agency staff. It was designed to turn the platform's multi-tenancy around for the consumer's benefit. Agencies are kept apart from each other; the consumer is the one person who may see across them. The design lets a consumer see every debt they owe on the platform in one place, manage their own contact preferences with each agency, request validation of a debt (15 U.S.C. §1692g) and follow it as it is answered, aiming at minutes rather than the weeks a letter takes, and negotiate a settlement or a payment plan.
 
 Its tone was chosen as carefully as its features. Debt is stressful, so the portal was designed to be calm and non-alarming: a dashboard that opens with where the consumer stands and what comes next, not with balances in red.
 
-The screens were built: the dashboard, a journey map, a vault for validation documents and a negotiation wizard. Apart from sign-in, they were not yet connected to the services (R-73). The validation time is a design goal and was never measured (R-74).
+The screens were built so the design could be settled early: the dashboard, a journey map, a vault for validation documents and a negotiation wizard. Connecting them to the services, beyond sign-in, was left until the agency-facing work had been proven (R-73). The validation time is a design goal and was never measured (R-74).
 
 ### 5.5 Public site (`ui-marketing`)
 
@@ -232,17 +238,21 @@ Recover is a single repository managed as a PNPM workspace. It holds:
 
 **Data.** Ten of the twelve services own a PostgreSQL database, and none reads another's (R-02). The analytics and automations services hold no data of their own. They work by asking other contexts. Communications also keeps its message log in MongoDB (R-11). Redis holds the consumer read model, the collectors' assignment registry and the shared state behind Socket.IO, which pushes live updates to the front ends (R-10).
 
-**Contracts.** Each event has a TypeScript type in a shared package, and each subscriber validates incoming messages against a class-validator schema of its own (R-04). Each service but one generates an OpenAPI description. Five of the six front ends call the services through clients generated from those descriptions with Orval, so a change to an endpoint becomes a compile error in the front end that uses it (R-03). This answered constraint 5 better than anything else in the design.
+**Contracts.** Each event has a TypeScript type in a shared package, and most subscribers validate incoming messages against a class-validator schema of their own; the analytics orchestrators and the real-time bridge do not (R-04). Each service but one generates an OpenAPI description. Five of the six front ends use clients generated from those descriptions with Orval, so a change to an endpoint becomes a compile error in the front end that uses it; the consumer portal, deferred past the pilot, barely does yet (R-03). This answered constraint 5 better than anything else in the design.
 
-**Messaging.** Events travel over Google Cloud Pub/Sub (R-05). The orchestrator sends a request over Pub/Sub with a correlation identifier and waits up to 30 seconds for the reply. The service that answers gathers its data from other contexts over internal HTTP calls signed with HMAC-SHA256 (R-08, R-09). This machinery worked: events published by one context were received, validated and acted on by others in the staging deployment, and journey tests check that they arrive. Messages carry no ordering keys and there are no dead-letter topics (R-06). Only the audit context discards duplicate events (R-07). Routes fall into four classes: public, tenant and consumer, platform operations, and internal. Only the first three were reachable through the load balancer. The move to this scheme was the last work done on Recover and was not finished: some callers, including three front ends, still called internal routes without signing, so those routes were left open to keep them working (K-01).
+**Messaging.** Events travel over Google Cloud Pub/Sub (R-05). The orchestrator sends a request over Pub/Sub with a correlation identifier and waits up to 30 seconds for the reply. The service that answers gathers its data from other contexts over internal HTTP calls signed with HMAC-SHA256 (R-08, R-09). This machinery worked: events published by one context were received, validated and acted on by others in the staging deployment, and journey tests check that they arrive. Messages carry no ordering keys and there are no dead-letter topics (R-06). Only the audit context discards duplicate events (R-07).
 
-**Integrations.** Card payments use the Stripe SDK, with idempotency keys and verified webhooks (R-25). Voice uses Twilio for browser calling and click-to-call; it was early (R-38, R-39). Email goes through SendGrid. Creditor matching uses Vertex AI, with a deterministic fallback (R-59, R-61).
+**Routes.** Routes fall into four classes: public, tenant and consumer, platform operations, and internal. The last work done on Recover was a refactor to this scheme: shorter routes built around the organization, with permissions in the route structure, platform operations kept apart from tenant routes, and routing automated through GCP so that it could be proven in staging and kept simple to maintain in production. It was done before any agency signed on, because routes are cheap to change before tenants depend on them and expensive afterwards. The load balancer serves only the first three classes. Access to internal routes moved with the refactor from the application to GCP's own controls (K-01).
+
+**Integrations.** Card payments use the Stripe SDK, with idempotency keys and verified webhooks (R-25). Voice uses Twilio for browser calling and click-to-call (R-38, R-39). Both were designed to run on each agency's own account, so that payments would go straight to the agency and Recover would never hold its money. Each agency's settings hold its Stripe and Twilio keys, and the voice context stores its Twilio configuration per agency; the Stripe gateway still uses one platform key (R-79). Email goes through SendGrid. Creditor matching uses Vertex AI, with a deterministic fallback (R-59, R-61).
 
 **Testing.** The main test strategy was end to end. Continuous integration builds and type-checks the whole workspace, runs lint and the unit tests of six services, then starts the full stack in Docker (PostgreSQL, Redis, MongoDB, a Pub/Sub emulator and every service) and runs 29 journey tests through the public APIs (R-12). They cover sign-in and token refresh, rejected and missing tokens, roles and permissions, agency onboarding, isolation of each agency's data, injection attempts, context switching, a consumer signing in across agencies, event propagation, and a dunning sequence that stops when it should. Unit tests are thinner: about 46 files, concentrated in identity, organizations, debts and debtors. Four services have none, and the front ends have no automated tests (R-13, R-14).
 
 **Developer tools.** Two command-line tools made the stack workable for one person. `e2e/cli.ts` sets up, migrates, seeds and tests the full stack. `scripts/vops.js` drives deployment, databases, seeding, secrets, and scaling every service to zero when it was not in use (R-75).
 
 **Deployment.** Services ran on Google Cloud Run in a staging project, with Cloud SQL, Memorystore and Secret Manager, and the front ends were served from Cloud Storage (R-15). There is no production configuration.
+
+**Security notes at the snapshot.** Three findings in the code would have needed work before an agency's real data went in. Internal routes rely on GCP's controls alone: the application's own signature check exists but is bypassed on most of them, so there is one layer of defense where there could be two (K-01). That GCP configuration lived outside the repository, so this paper cannot verify it. Refresh tokens are not rotated or revocable, and the sign-in front end hands tokens to the others in the URL (K-04). And the key that encrypts Social Security numbers falls back to a development key when it is not configured (K-05).
 
 ## 7. Reading the code
 
@@ -260,7 +270,7 @@ Recover is large, and most of it is ordinary. These are the places where its des
 
 ## 8. What was built
 
-The status register, [`STATUS.md`](STATUS.md), lists 76 claims about Recover, each with its status and the files that show it. It was checked against the source code at commit `796a595`, not against the design documents in the repository, which in places describe more than was built.
+The status register, [`STATUS.md`](STATUS.md), lists 79 claims about Recover, each with its status and the files that show it. It was checked against the source code at commit `796a595`, not against the design documents in the repository, which in places describe more than was built.
 
 The register uses five statuses:
 
@@ -270,17 +280,21 @@ The register uses five statuses:
 - **Not built:** neither.
 - **Not measured:** a quantity no one has measured.
 
+A status says whether the behavior exists in the code. It does not say whether that part was ready for production, secure or validated with a customer.
+
+What is not implemented is not all of one kind. Some of it was **deferred**: planned for after the pilot, like the consumer portal and letters. Some was **in progress** when development stopped: voice, bankruptcy handling, payment reconciliation and the audit archive, all in the pilot's scope or under way. Some is **defect**: errors in what was built, such as the time zone defaulting to UTC. A few limits are **by design**. The register gives each unfinished row one of these as its context. The context is my account of the plan; unlike the status, it cannot be checked against the code, and where I do not recall, the register says **unconfirmed**.
+
 | Area | Implemented | Partial | Designed only | Not built | Not measured |
 |---|---|---|---|---|---|
-| Structure and infrastructure | 9 | 6 | – | 2 | – |
+| Structure and infrastructure | 9 | 7 | – | 2 | – |
 | Ledger, operations and automation | 5 | 4 | – | 1 | – |
 | Identity and the consumer view | 3 | 3 | 2 | 1 | 1 |
 | Contact rules | 2 | 5 | 1 | 4 | – |
 | Audit log | 3 | 3 | 3 | 1 | – |
 | Creditor records | 4 | – | 1 | – | – |
 | Management interface | 2 | 2 | – | – | – |
-| Front ends | 2 | 4 | 2 | – | – |
-| **Total** | **30** | **27** | **9** | **9** | **1** |
+| Front ends | 4 | 4 | 2 | – | – |
+| **Total** | **32** | **28** | **9** | **9** | **1** |
 
 The pattern follows the order of the work. Identity, the ledger, consumers, payments, email and SMS dispatch, creditor matching and the staff front ends were built first and are the most complete. The consumer portal's screens were built ahead of their connection to the services. Voice and audit were the last two contexts started, and most of what is designed but not built is there.
 
@@ -290,7 +304,7 @@ A register like this was not part of how Recover was built. The design documents
 
 Each item below names the decision it revisits.
 
-**1. Find a pilot before building out.** The build ran ahead of anyone using it. Voice, audit archival and model-written summaries were begun before a single agency had worked a queue on the core. A pilot with one agency, on an earlier and smaller shape of the system, would have shown which contexts mattered and in what order. *(Sections 2 and 10.)*
+**1. Position the architecture, but do not pay for it before the market does.** Many of Recover's choices were made for the system it would become, because routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards. That reasoning was sound, but it has a price: the future system had to be built, run and tested before any agency had used the present one. Voice, the audit archive and the model-written brief were begun before a single agency had worked a queue. A pilot with one agency, on a smaller shape of the system, would have shown which of those investments mattered. *(Sections 2 and 10.)*
 
 **2. Bounded contexts are not microservices.** The move to bounded contexts was right. Giving each one its own service and database at the same time was a separate choice, and it made every later boundary change expensive, because each boundary was also a network hop and a schema. I would keep the contexts as modules inside one application, with the boundaries enforced by the build, and split out only the parts that proved they needed to run apart: probably communications and audit. *(Section 4.1, constraint 5.)*
 
@@ -313,7 +327,7 @@ I founded Verichron Inc. in January 2026 to take Recover to market. By then voic
 Running it meant:
 
 - keeping a live environment running that could be shown to agencies;
-- before any agency's data went in, separate QA, staging and production environments, because records that must not change had to be proven in each;
+- before any agency's data went in, separate QA, staging and production environments, because records that must not change had to be proven in each, and proving the audit archive meant running real deployments that were expensive to keep up;
 - cloud resources provisioned automatically for each agency, which the audit archive depended on (section 4.4).
 
 Selling it meant:
@@ -321,7 +335,7 @@ Selling it meant:
 - going to the industry's conferences to meet agencies, one connection at a time, because agencies buy from people they know;
 - staying present in that market for a long time, while the product kept changing to fit what prospective customers needed.
 
-Recover was close to ready for a pilot. A pilot needed money and connections it did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 8). And I did not want to give my working life to that one product.
+Recover was being built toward a pilot with agency staff. Before one could start, voice, bankruptcy handling and payment reconciliation had to be finished, and an agency's own Twilio and Stripe accounts connected. A pilot also needed money and connections Recover did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 8). And I did not want to give my working life to that one product.
 
 So Recover stopped there, before launch, and I shut its environments down in May 2026. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
 
@@ -346,4 +360,4 @@ What Recover left behind was a way of working: state each claim with its evidenc
 
 ## Declaration of AI assistance
 
-Claude, an AI model made by Anthropic, assisted in drafting and editing this paper and in checking its claims against Recover's source code. Every statement was reviewed and approved by Robert Torres, who is responsible for its content. The status of each claim is recorded in [`STATUS.md`](STATUS.md) as checked against commit `796a595`.
+Claude, an AI model made by Anthropic, assisted in drafting and editing this paper and in checking its claims against Recover's source code. This was not an independent technical audit. Every statement was reviewed and approved by Robert Torres, who is responsible for its content. The status of each claim is recorded in [`STATUS.md`](STATUS.md) as checked against commit `796a595`.

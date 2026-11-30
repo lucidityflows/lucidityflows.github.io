@@ -5,7 +5,7 @@ I founded Verichron Inc. in January 2026 to take Recover to market. By then voic
 Running it meant:
 
 - keeping a live environment running that could be shown to agencies;
-- before any agency's data went in, separate QA, staging and production environments, because records that must not change had to be proven in each;
+- before any agency's data went in, separate QA, staging and production environments, because records that must not change had to be proven in each, and proving the audit archive meant running real deployments that were expensive to keep up;
 - cloud resources provisioned automatically for each agency, which the audit archive depended on (section 4.4).
 
 Selling it meant:
@@ -13,7 +13,7 @@ Selling it meant:
 - going to the industry's conferences to meet agencies, one connection at a time, because agencies buy from people they know;
 - staying present in that market for a long time, while the product kept changing to fit what prospective customers needed.
 
-Recover was close to ready for a pilot. A pilot needed money and connections it did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 8). And I did not want to give my working life to that one product.
+Recover was being built toward a pilot with agency staff. Before one could start, voice, bankruptcy handling and payment reconciliation had to be finished, and an agency's own Twilio and Stripe accounts connected. A pilot also needed money and connections Recover did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 9, item 8). And I did not want to give my working life to that one product.
 
 So Recover stopped there, before launch, and I shut its environments down in May 2026. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
 

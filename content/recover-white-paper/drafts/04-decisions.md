@@ -10,7 +10,7 @@ Each decision below is set out the same way: the context, what was decided, what
 
 **Considered instead.** One debts table with the operational columns on it, partitioned or indexed for the morning rebuild. This is simpler, and for a single agency it would have been enough.
 
-**What followed.** The ledger is never written by queue changes; reassigning every account touches only the collectors context. The cost is that any screen needing both, such as a collector's view of one consumer, has to gather data from several contexts. Recover does this with a request-and-reply orchestrator over its message bus (R-08, R-19), which is a real piece of machinery to build and to reason about. The split also left a gap: the ledger does not yet update its own balance and last-payment fields from payment events (R-17).
+**What followed.** The ledger is never written by queue changes; reassigning every account touches only the collectors context. The cost is that any screen needing both, such as a collector's view of one consumer, has to gather data from several contexts. Recover does this with a request-and-reply orchestrator over its message bus (R-08, R-19), which is a real piece of machinery to build and to reason about. The split also left the reconciliation between the two unfinished. Payment outcomes do not yet update the ledger's balance and last-payment fields (R-17), and a payment plan counts a payment as made when the charge is queued, not when Stripe confirms it (R-25). The boundary is right; the financial workflow across it was not finished.
 
 ### 4.2 Three kinds of identity, and a read model for the consumer
 
@@ -34,11 +34,11 @@ The consumer's cross-agency list is served from a Redis read model in the debts 
 
 **Context.** Section 1.1: a rule checked afterwards does not prevent anything. Constraint 3: the check must run when the contact is made.
 
-**Decision.** The communications context checks every outbound email and SMS against the contact rules on the server, immediately before it is sent. A blocked message is logged, and an event records the block (R-36). The same rules are offered as a separate check that a user interface can call in advance, so that a screen can warn a collector before they try (R-40).
+**Decision.** The communications context checks every outbound collection email and SMS against the contact rules on the server, immediately before it is sent. Account email to staff and consumers, such as account creation and password resets, is sent without it. A blocked message is logged, and an event records the block (R-36). The same rules are offered as a separate check that a user interface can call in advance, so that a screen can warn a collector before they try (R-40).
 
 The rules that run today are:
 
-- **Calling hours:** 8:00 to 21:00 in the consumer's time zone (R-41).
+- **Permitted contact window:** 8:00 to 21:00 in the consumer's time zone, on every channel (R-41).
 - **Frequency:** no more than seven contacts in seven days, and a daily limit that defaults to three (R-42). This counts contacts on every channel, across all of a consumer's debts, which is stricter than Regulation F's presumption.
 - **Stop requests:** a general do-not-contact flag, and opt-out by channel (R-43).
 - **State limits:** Massachusetts, which allows two calls in seven days (R-44).
@@ -47,9 +47,9 @@ The rules that run today are:
 
 **What followed.** For email and SMS, a message that breaks one of these rules is not sent, whatever path it came from. The limits are as important as the rule:
 
-- **Voice is not checked.** The voice context does not call the rules, and its do-not-call check is a placeholder (R-38, R-39). Voice was one of the last two contexts started. Providing phone numbers to agencies carried its own compliance and cost requirements, so the design had each agency bring its own VoIP numbers; the work stopped before that was wired in.
-- **Letters are not built** (R-37).
-- **Bankruptcy does not stop contact.** Filings are modeled, but nothing acts on them (R-24, R-45).
+- **Voice is not checked yet.** Voice was in the pilot's scope. Providing phone numbers carried compliance and cost requirements of its own, so each agency was to bring its own Twilio account and numbers; the voice context stores that configuration per agency (R-79). No agency had connected one, and the voice context did not yet call the rules; its do-not-call check is a placeholder (R-38, R-39).
+- **Letters were planned, not built** (R-37).
+- **Bankruptcy does not stop contact yet.** It was in the pilot's scope. Filings are modeled and an event is published, but nothing acts on it (R-24, R-45).
 - **An agency's stricter settings are stored but not applied** (R-46).
 - **The time zone is the weakest input.** It comes from a preference on the consumer's record and defaults to UTC when that is empty (R-41). A missing time zone should block contact, not assume one. It is the first thing I would change.
 
@@ -57,7 +57,7 @@ The rules that run today are:
 
 **Context.** Constraint 4: audit records must outlive the people they describe. Section 2: by the time the contexts were redrawn, the events passing between them already described most of what happened in the system.
 
-**Decision.** The audit context records the events that other contexts publish, so no context needs its own audit write path. Each record keeps:
+**Decision.** The audit context records the events that other contexts publish, so no context needs its own audit write path. The highest-priority event types were wired first. Each record keeps:
 
 - a **snapshot of the actor** (identifier, name, role) rather than a reference to a user row, so a record still says who acted after that person's account is gone (R-51);
 - the **change** as a small before-and-after delta (R-52);
@@ -69,11 +69,13 @@ The chain runs per entity (agency, entity type, entity identifier), not across t
 
 **What followed.** Per-entity chains have no global write contention, and they match how an auditor asks: show me this account's history. Three limits follow from the design:
 
-- **Coverage is exactly the set of events the audit context subscribes to.** Today that is 19 of 181 event types. Sign-in, communications (including blocked messages), voice, collectors and automation are not yet recorded (R-53).
+- **Coverage is exactly the set of events the audit context subscribes to.** At the snapshot, that is the 19 highest-priority of 181 event types. Sign-in, communications (including blocked messages), voice, collectors and automation were to follow (R-53).
 - **The chain shows a partial edit, not a complete rewrite.** Nothing signs a chain head or anchors it outside the database, and no database rule forbids updates (R-50). Someone with write access to the audit database could rewrite an entity's history and recompute its chain.
 - **Some deltas are not real deltas.** Several events carry only the new value (R-52).
 
-Archival was designed and not built. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. The code records what such an archive would contain, but nothing is uploaded (R-55, R-56). This part could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57). The partitions themselves run from January to April 2026, the life of the staging environment; creating them ahead of time was part of the unfinished archival work (K-02).
+Three guarantees are worth keeping apart. **Integrity:** a record's content matches its hash. **Continuity:** each record links to the one before it. The verification endpoints check both. **Completeness and order** are a different matter. Events carry no ordering keys (R-06), so the chain follows the order in which the audit context accepted records, which can differ from the order in which things happened; and an event that never arrives leaves no gap to find. The chain shows that the history it holds has not been partly edited. It does not show that it is the whole history, in true order.
+
+Archival was in progress when development stopped. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. The code records what such an archive would contain, but nothing is uploaded (R-55, R-56). This part could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57). The partitions themselves run from January to April 2026, the life of the staging environment; creating them ahead of time was part of the unfinished archival work (K-02).
 
 ### 4.5 Shared creditor records, with a person deciding
 
@@ -82,13 +84,13 @@ Archival was designed and not built. The plan was to move partitions older than 
 **Decision.** A platform-wide list of creditors sits beside each agency's own creditor records, and a conflict queue sits between them (R-58). On import, each creditor name is compared with the platform list:
 
 - an exact match on the employer identification number (EIN) scores 100;
-- otherwise Vertex AI is asked to score the match (R-59).
+- otherwise Vertex AI is asked for a match score (R-59).
 
-Scores of 40 and above, in three bands (95 and above, 70 to 94, 40 to 69), create a conflict for a person to resolve. Below 40, the name is treated as new to that agency (R-60). Nothing is merged automatically, at any score. When the model is switched off, not configured or fails, a Levenshtein string distance is used instead, so an import never depends on the model being available (R-61).
+Scores of 40 and above, in three bands (95 and above, 70 to 94, 40 to 69), create a conflict for a person to resolve. Below 40, the name is treated as new to that agency (R-60). The bands are review thresholds chosen for the workflow, not calibrated probabilities that a match is correct. Nothing is merged automatically, at any score. When the model is switched off, not configured or fails, a Levenshtein string distance is used instead, so an import never depends on the model being available (R-61).
 
 **Considered instead.** Automatic merging above a high score. This saves work, but it lets a model change financial records without a person seeing it.
 
-**What followed.** The model only proposes, and a person decides. The bands decide how a conflict is presented, not whether a person sees it. The screen for bulk-approving high-confidence matches was designed, but runs on sample data (R-62).
+**What followed.** The model only proposes, and a person decides. The score decides how a conflict is presented, not whether a person sees it. The screen for bulk-approving high-confidence matches was designed, but runs on sample data (R-62).
 
 ---
 

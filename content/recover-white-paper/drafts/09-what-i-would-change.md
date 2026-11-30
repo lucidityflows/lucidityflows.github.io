@@ -2,7 +2,7 @@
 
 Each item below names the decision it revisits.
 
-**1. Find a pilot before building out.** The build ran ahead of anyone using it. Voice, audit archival and model-written summaries were begun before a single agency had worked a queue on the core. A pilot with one agency, on an earlier and smaller shape of the system, would have shown which contexts mattered and in what order. *(Sections 2 and 10.)*
+**1. Position the architecture, but do not pay for it before the market does.** Many of Recover's choices were made for the system it would become, because routes, identity and data boundaries are cheap to change before tenants depend on them and expensive afterwards. That reasoning was sound, but it has a price: the future system had to be built, run and tested before any agency had used the present one. Voice, the audit archive and the model-written brief were begun before a single agency had worked a queue. A pilot with one agency, on a smaller shape of the system, would have shown which of those investments mattered. *(Sections 2 and 10.)*
 
 **2. Bounded contexts are not microservices.** The move to bounded contexts was right. Giving each one its own service and database at the same time was a separate choice, and it made every later boundary change expensive, because each boundary was also a network hop and a schema. I would keep the contexts as modules inside one application, with the boundaries enforced by the build, and split out only the parts that proved they needed to run apart: probably communications and audit. *(Section 4.1, constraint 5.)*
 

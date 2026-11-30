@@ -17,7 +17,7 @@
 
 ## Declaration of AI assistance
 
-Claude, an AI model made by Anthropic, assisted in drafting and editing this paper and in checking its claims against Recover's source code. Every statement was reviewed and approved by Robert Torres, who is responsible for its content. The status of each claim is recorded in [`STATUS.md`](STATUS.md) as checked against commit `796a595`.
+Claude, an AI model made by Anthropic, assisted in drafting and editing this paper and in checking its claims against Recover's source code. This was not an independent technical audit. Every statement was reviewed and approved by Robert Torres, who is responsible for its content. The status of each claim is recorded in [`STATUS.md`](STATUS.md) as checked against commit `796a595`.
 
 ---
 
