@@ -250,7 +250,7 @@ Each item below names the decision it revisits.
 
 **9. Keep a status register beside the design.** Recover's design documents were written ahead of the code and never marked to show what had caught up, so they now read as if more was built than was. That is the gap the register in section 5 closes after the fact. In the work that followed Recover, every claim is published with its status and how to check it. That habit started here.
 
-⟦TBD: your own additions. One concrete example from your experience will do more than another general lesson.⟧
+**10. Size the system to what one person can hold.** By the end, Recover was larger than I could keep in my head, and larger than coding assistants could keep in theirs. A change such as the route refactor in section 4 touched every service, three front ends and the generated clients. On work of that size the assistants drifted unless I paired with them closely on every task, and the refactor was still unfinished when I stopped (K-01, K-03). Bounded contexts let a reader understand one part at a time; they do not make a change that crosses all of them any smaller. A system meant to be built by one person, with or without assistants, has to stay small enough that a change across it is still a small change. *(Constraint 5.)*
 
 ## 7. Why it stopped
 
@@ -267,7 +267,7 @@ Selling it meant:
 - going to the industry's conferences to meet agencies, one connection at a time, because agencies buy from people they know;
 - staying present in that market for a long time, while the product kept changing to fit what prospective customers needed.
 
-Recover was close to ready for a pilot. A pilot needed money and connections it did not have. The system was too large to hand to employees before a pilot had shown it worked, and I did not want to give my working life to that one product.
+Recover was close to ready for a pilot. A pilot needed money and connections it did not have. The system was too large to hand to employees before a pilot had shown it worked. It had also grown past what I could hold in my head, or keep coding assistants aligned with, without pairing on every task (section 6, item 10). And I did not want to give my working life to that one product.
 
 So Recover stopped there, before launch, and I shut its environments down in May 2026. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
 
