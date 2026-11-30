@@ -26,7 +26,7 @@ Section 5 summarizes what was built. Every claim in this paper has a row in the 
 - **Multi-tenant, with one deliberate exception.** Agencies cannot see each other's data. A consumer can see their own debts across every agency that holds one.
 - **Prevents, rather than reports, for email and SMS.** Those are checked on the server at the moment they are sent. Voice calls and letters are not yet checked, and nothing covers contact made outside the platform.
 - **A record, not a verdict.** The audit log shows whether part of an entity's history was changed. Whether that history is evidence of anything is for someone else to decide.
-- **Close to a pilot, not to a launch.** It ran in a staging environment on Google Cloud Run with seeded data. It never served a customer.
+- **Close to a pilot, not to a launch.** It ran in a staging environment on Google Cloud Run with seeded data until May 2026, when its environments were shut down. It never served a customer.
 
 ---
 

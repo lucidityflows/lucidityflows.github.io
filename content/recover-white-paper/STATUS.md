@@ -24,7 +24,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | R-06 | Ordering keys per entity; dead-letter topics | Not built | — | No `orderingKey` or dead-letter policy anywhere. |
 | R-07 | Idempotent processing by `event_id` | Partial | `apps/api-audits/src/storage/services/audit-log-writer.service.ts:40-73` | Only in `api-audits` (advisory lock plus a dedup table). No generic dedup. |
 | R-08 | Request/reply orchestration with correlation IDs and timeouts | Implemented | `packages/event-orchestrator/src/event-orchestrator.client.ts:95-137`; `base-orchestrator.abstract.ts:81-150` | Request/reply over Pub/Sub with a 30s timeout. The fan-out is signed HTTP to `/internal/*`, not Pub/Sub. Used by analytics (11 orchestrators), collectors and organizations. |
-| R-09 | HMAC-SHA256 signing of internal service calls with a replay window | Partial | `packages/security/src/hmac-signer.ts:45-119`; `packages/auth/src/guards/jwt.guard.ts:25-67` | Signing and verification exist; enforcement on internal routes has gaps (to be fixed or described before publication). |
+| R-09 | HMAC-SHA256 signing of internal service calls with a replay window | Partial | `packages/security/src/hmac-signer.ts:45-119`; `packages/auth/src/guards/jwt.guard.ts:25-67` | Signing and verification exist, and the orchestrator signs its calls, but 13 of 16 internal controllers are marked `@Public()`, which skips verification. See K-01. |
 | R-10 | Real-time notifications over Socket.IO with a Redis adapter | Implemented | `apps/api-organizations/src/realtime/redis-io.adapter.ts:14-40`; `realtime.gateway.ts` | JWT handshake; per-org and per-user rooms. |
 | R-11 | MongoDB for communication logs | Implemented | `apps/api-communications/src/logs/schemas/communication-log.schema.ts` | The 7-year TTL index is commented out (`:260`). |
 | R-12 | CI: lint, build/typecheck, unit tests, API journey tests | Implemented | `.github/workflows/ci.yml` | Unit tests run for 6 of 12 services. 29 API journey tests run against a Docker stack. `eslint --fix` in CI auto-fixes rather than fails. |
@@ -59,7 +59,7 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | R-31 | Debtor-to-user linking across agencies | Implemented | `apps/api-debtors/src/identity/identity.service.ts:183-204` | `DEBTORS_USER_LINKED` is published and consumed by `api-debts`. |
 | R-32 | Redis read model for the consumer's cross-agency debt list | Partial | `apps/api-debts/src/debts/redis-read-model/debt-index.service.ts` | Projected from 2 events (user linked, debt created). Updates and removals are never called. Reads fall back to Postgres. |
 | R-33 | Read-model latency figure | Not measured | — | No benchmark or load test exists. The paper states a target or no number. |
-| R-34 | Consumer PII held in its own service; SSNs encrypted | Partial | `apps/api-debtors/src/identity/entities/debtor-identity.entity.ts` | AES-256-GCM with a key from configuration. Not Cloud KMS, though a comment says KMS. |
+| R-34 | Consumer PII held in its own service; SSNs encrypted | Partial | `apps/api-debtors/src/identity/entities/debtor-identity.entity.ts` | AES-256-GCM, key from an environment variable with a hard-coded development fallback. Not Cloud KMS, though a comment says KMS. See K-05. |
 | R-35 | Skip-tracing through an external provider | Designed only | `apps/api-debtors/src/verifications/providers/skip-trace.provider.ts` | Stub with a random hit rate. |
 
 ## D. Contact rules (paper §3.3)
@@ -127,3 +127,18 @@ Every row was checked against the **source code** at `lucidityflows/verichron-re
 | **Total** | **66** |
 
 *(Counts will be rechecked before publication.)*
+
+---
+
+## Known defects at commit `796a595`
+
+Recover's environments were shut down in May 2026, and nothing described here is running. These are recorded so the code can be read accurately, not as open incidents.
+
+| ID | Defect | Cause | What fixing it would take |
+|---|---|---|---|
+| K-01 | Internal routes skip request-signature checks. 13 of 16 `internal/*` controllers are `@Public()`, which makes the global guard return before verifying the HMAC signature. The staging load balancer did not route `/internal/*`, but services were deployed with `--allow-unauthenticated` and no ingress restriction, so their `*.run.app` URLs accepted those routes. Exposed routes included `POST /internal/users/provision-initial-admin` and `POST /internal/users/summaries`. No test exercises `/internal/*` routes. | The route refactor into public, tenant/consumer (`v1`), platform operations (`ops`) and internal classes was the last work done, and was not finished. The orchestrator signs its calls (`packages/event-orchestrator/src/base-orchestrator.abstract.ts:294`), but other callers do not (e.g. `apps/api-collectors/src/core/services/teams-client.service.ts`), and three front ends still call internal routes (`ui-ops` onboarding; `ui-collectors` and `ui-managers` communications analytics). `@Public()` kept them working. | Move the front-end calls to `v1` or `ops`; route the remaining service calls through the signing client; remove `@Public()` from internal controllers; deploy with `--ingress internal-and-cloud-load-balancing`. |
+| K-02 | Audit partitions exist only for January–April 2026, with no default partition, and partition maintenance is a stub. A database built from the migrations would reject audit rows dated from 1 May 2026. | The partitions covered the life of the staging environment, which was shut down in May 2026. Automated partition creation was part of the unfinished archival work (R-55). | Add a default partition, or create partitions ahead in the maintenance job. |
+| K-03 | The assignment orchestrator calls `/internal/collectors/{workload,skills,territories}`; the controller serves `/internal/collectors/profiles/...`. | Paths changed in the route refactor; this caller was not updated. | Update the three paths. Until then, skill, territory and workload strategies fall back to round-robin. |
+| K-04 | Refresh tokens are returned in the response body, are not rotated or revocable, and the sign-in front end passes tokens to other front ends in the URL fragment. | The cross-front-end sign-in flow was built before the token design was finished. | HttpOnly refresh cookie, rotation on use, a revocation list, and a code exchange instead of tokens in the URL. |
+| K-05 | The SSN encryption key falls back to a hard-coded development key when the environment variable is unset. | A development convenience never removed. | Fail at startup when the key is unset; use Cloud KMS. |
+

@@ -12,7 +12,7 @@ Each item below names the decision it revisits.
 
 **5. Treat a missing input as a reason to stop.** The calling-hours rule assumes UTC when a consumer's time zone is unknown. A contact rule should refuse to pass when it cannot evaluate its inputs, and the time zone should come from the consumer's address and phone number, not only a preference. *(Section 3.3.)*
 
-**6. Put the token design where it belongs.** Refresh tokens should live in an HttpOnly cookie, rotate on every use and be revocable, and tokens should never pass through a URL. ⟦TBD: D-04, either "this was changed in commit …" or leave as written.⟧ *(Section 3.2.)*
+**6. Put the token design where it belongs.** Refresh tokens should live in an HttpOnly cookie, rotate on every use and be revocable, and tokens should never pass through a URL. (K-04) *(Section 3.2.)*
 
 **7. Sign the audit chain.** A per-entity hash chain shows a partial edit. Signing each chain head, or periodically publishing a digest of all of them somewhere the database cannot change, would also show a complete rewrite. *(Section 3.4.)*
 

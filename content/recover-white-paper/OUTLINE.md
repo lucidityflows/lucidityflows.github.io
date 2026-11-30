@@ -135,7 +135,7 @@ Same form as the Verichron papers.
 ---
 
 ## Open decisions for you
-0. **Known defects D-01 to D-05** (end of STATUS-TABLE.md): fix or disclose. D-01 first, and confirm staging is down.
+0. ~~Known defects: fix or disclose.~~ Decided: described in `STATUS.md` as K-01 to K-05; environments were shut down in May 2026.
 1. **Latency figures:** benchmark the Redis read model (docker-compose.test.yml has Redis) or drop numbers and say "design target".
 2. **Section 6 additions:** anything you'd change that isn't in the repo's docs.
 3. **Where it lives:** `docs/WHITE-PAPER.md` in `verichron-recover` (my recommendation), rendered on the portfolio in Phase 2.

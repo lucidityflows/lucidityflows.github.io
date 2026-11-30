@@ -15,6 +15,6 @@ Selling it meant:
 
 Recover was close to ready for a pilot. A pilot needed money and connections it did not have. The system was too large to hand to employees before a pilot had shown it worked, and I did not want to give my working life to that one product.
 
-So Recover stopped there, before launch. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
+So Recover stopped there, before launch, and I shut its environments down in May 2026. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
 
 What Recover left behind was a way of working: state each claim with its evidence, and state what was not built as plainly as what was.

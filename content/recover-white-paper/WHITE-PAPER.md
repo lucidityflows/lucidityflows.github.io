@@ -26,7 +26,7 @@ Section 5 summarizes what was built. Every claim in this paper has a row in the 
 - **Multi-tenant, with one deliberate exception.** Agencies cannot see each other's data. A consumer can see their own debts across every agency that holds one.
 - **Prevents, rather than reports, for email and SMS.** Those are checked on the server at the moment they are sent. Voice calls and letters are not yet checked, and nothing covers contact made outside the platform.
 - **A record, not a verdict.** The audit log shows whether part of an entity's history was changed. Whether that history is evidence of anything is for someone else to decide.
-- **Close to a pilot, not to a launch.** It ran in a staging environment on Google Cloud Run with seeded data. It never served a customer.
+- **Close to a pilot, not to a launch.** It ran in a staging environment on Google Cloud Run with seeded data until May 2026, when its environments were shut down. It never served a customer.
 
 ## 1. The problem
 
@@ -164,7 +164,7 @@ The chain runs per entity (agency, entity type, entity identifier), not across t
 - **The chain shows a partial edit, not a complete rewrite.** Nothing signs a chain head or anchors it outside the database, and no database rule forbids updates (R-50). Someone with write access to the audit database could rewrite an entity's history and recompute its chain.
 - **Some deltas are not real deltas.** Several events carry only the new value (R-52).
 
-Archival was designed and not built. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. The code records what such an archive would contain, but nothing is uploaded (R-55, R-56). This part could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57). ⟦TBD: D-02, the partitions that end in April 2026: say "fixed" or describe it here.⟧
+Archival was designed and not built. The plan was to move partitions older than 90 days to Parquet files in Cloud Storage, read them through BigQuery, and keep them for seven years. The code records what such an archive would contain, but nothing is uploaded (R-55, R-56). This part could not be finished in a staging project alone. It needed Cloud Storage and BigQuery resources provisioned automatically for each agency, it depended on real Pub/Sub event delivery, and an immutable archive had to be tested end to end in separate QA and staging environments before any agency's records went into it. A nightly summary by a language model was also designed; the code in its place counts failed and errored actions (R-57). The partitions themselves run from January to April 2026, the life of the staging environment; creating them ahead of time was part of the unfinished archival work (K-02).
 
 ### 3.5 Shared creditor records, with a person deciding
 
@@ -193,7 +193,7 @@ Recover is a single repository managed as a PNPM workspace. It holds:
 
 **Contracts.** Each event has a TypeScript type in a shared package, and each subscriber validates incoming messages against a class-validator schema of its own (R-04). Each service but one generates an OpenAPI description. Five of the six front ends call the services through clients generated from those descriptions with Orval, so a change to an endpoint becomes a compile error in the front end that uses it (R-03). This answered constraint 5 better than anything else in the design.
 
-**Messaging.** Events travel over Google Cloud Pub/Sub (R-05). The orchestrator sends a request over Pub/Sub with a correlation identifier and waits up to 30 seconds for the reply. The service that answers gathers its data from other contexts over internal HTTP calls signed with HMAC-SHA256 (R-08, R-09). Messages carry no ordering keys and there are no dead-letter topics (R-06). Only the audit context discards duplicate events (R-07). ⟦TBD: internal-call authentication, fixed or described.⟧
+**Messaging.** Events travel over Google Cloud Pub/Sub (R-05). The orchestrator sends a request over Pub/Sub with a correlation identifier and waits up to 30 seconds for the reply. The service that answers gathers its data from other contexts over internal HTTP calls signed with HMAC-SHA256 (R-08, R-09). Messages carry no ordering keys and there are no dead-letter topics (R-06). Only the audit context discards duplicate events (R-07). Routes fall into four classes: public, tenant and consumer, platform operations, and internal. Only the first three were reachable through the load balancer. The move to this scheme was the last work done on Recover and was not finished: some callers, including three front ends, still called internal routes without signing, so those routes were left open to keep them working (K-01).
 
 **Integrations.** Card payments use the Stripe SDK, with idempotency keys and verified webhooks (R-25). Voice uses Twilio for browser calling and click-to-call; it was early (R-38, R-39). Email goes through SendGrid. Creditor matching uses Vertex AI, with a deterministic fallback (R-59, R-61).
 
@@ -242,7 +242,7 @@ Each item below names the decision it revisits.
 
 **5. Treat a missing input as a reason to stop.** The calling-hours rule assumes UTC when a consumer's time zone is unknown. A contact rule should refuse to pass when it cannot evaluate its inputs, and the time zone should come from the consumer's address and phone number, not only a preference. *(Section 3.3.)*
 
-**6. Put the token design where it belongs.** Refresh tokens should live in an HttpOnly cookie, rotate on every use and be revocable, and tokens should never pass through a URL. ⟦TBD: D-04, either "this was changed in commit …" or leave as written.⟧ *(Section 3.2.)*
+**6. Put the token design where it belongs.** Refresh tokens should live in an HttpOnly cookie, rotate on every use and be revocable, and tokens should never pass through a URL. (K-04) *(Section 3.2.)*
 
 **7. Sign the audit chain.** A per-entity hash chain shows a partial edit. Signing each chain head, or periodically publishing a digest of all of them somewhere the database cannot change, would also show a complete rewrite. *(Section 3.4.)*
 
@@ -269,7 +269,7 @@ Selling it meant:
 
 Recover was close to ready for a pilot. A pilot needed money and connections it did not have. The system was too large to hand to employees before a pilot had shown it worked, and I did not want to give my working life to that one product.
 
-So Recover stopped there, before launch. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
+So Recover stopped there, before launch, and I shut its environments down in May 2026. I returned to contract work, and in July 2026 began the prototype that became Verichron, a product that one person can build, sell and support.
 
 What Recover left behind was a way of working: state each claim with its evidence, and state what was not built as plainly as what was.
 

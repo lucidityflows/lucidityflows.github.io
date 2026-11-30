@@ -28,4 +28,4 @@ A register like this was not part of how Recover was built. The design documents
 ---
 
 *Notes for review (delete before publishing):*
-- *Counts are from the review copy of the register and will change if D-01 to D-05 are fixed. I'll recount when you decide.*
+- *The register also lists five known defects (K-01 to K-05) with their causes. They are described, not fixed: the paper describes the code at a fixed commit.*
