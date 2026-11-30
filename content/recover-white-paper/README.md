@@ -1,6 +1,6 @@
 # Recover papers
 
-Two papers about [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover), version 1.0, published 30 November 2026, in the pattern of the Verichron papers: a readable paper that tells the story, and a technical companion that holds the evidence. Both are served from this site as PDFs: [`/recover-white-paper.pdf`](https://lucidityflows.github.io/recover-white-paper.pdf) and [`/recover-technical-paper.pdf`](https://lucidityflows.github.io/recover-technical-paper.pdf).
+Two papers about [`lucidityflows/verichron-recover`](https://github.com/lucidityflows/verichron-recover), version 1.0, published 30 November 2026, in the pattern of the Verichron papers: a readable paper that tells the story, and a technical companion that holds the evidence. The white paper is the page at [`/recover/`](https://lucidityflows.github.io/recover/). Both are served from this site as PDFs: [`/recover-white-paper.pdf`](https://lucidityflows.github.io/recover-white-paper.pdf) and [`/recover-technical-paper.pdf`](https://lucidityflows.github.io/recover-technical-paper.pdf).
 
 | File | What it is |
 |---|---|

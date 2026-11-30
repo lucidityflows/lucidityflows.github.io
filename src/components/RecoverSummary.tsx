@@ -8,8 +8,8 @@ interface RecoverSummaryProps {
   onBackHome?: () => void;
 }
 
-const WHITE_PAPER_PDF = './recover-white-paper.pdf';
-const TECHNICAL_PAPER_PDF = './recover-technical-paper.pdf';
+const WHITE_PAPER_PDF = '/recover-white-paper.pdf';
+const TECHNICAL_PAPER_PDF = '/recover-technical-paper.pdf';
 const TECHNICAL_PAPER_GITHUB =
   'https://github.com/lucidityflows/lucidityflows.github.io/blob/main/content/recover-white-paper/WHITE-PAPER.md';
 
