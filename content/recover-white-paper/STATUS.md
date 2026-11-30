@@ -104,9 +104,9 @@ Status records whether the behavior exists in the final code. It is not a measur
 | R-51 | Actor snapshot instead of user foreign key | Implemented | — | `apps/api-audits/src/storage/entities/audit-log.entity.ts:40` | |
 | R-52 | Minimal old/new change deltas | Partial | Defect | `apps/api-audits/src/ingestion/listeners/domain-events.listener.ts:70-73` | Often synthetic (e.g. `DEBT.UPDATED` always has `old: null`). |
 | R-53 | Every service's events are audited | Partial | In progress | `apps/api-audits/src/ingestion/listeners/` | 19 of 181 event types. Not audited: auth, communications (including blocks), voice, debtors, collectors, workflows, automations. |
-| R-54 | Monthly range partitions | Implemented | — | `apps/api-audits/migrations/1769378196773-InitialSchema.ts:42-70`; `apps/api-audits/src/audits/audits.service.ts` | Initial partitions for January–April 2026; a maintenance step creates partitions six months ahead, run on demand and by the archive lifecycle. Final code; the public copy has a stub here. |
-| R-55 | Archive after 90 days | Partial | In progress | `apps/api-audits/src/audits/audits.service.ts` | Each month older than 90 days is exported to a JSONL file with a SHA-256 checksum, recorded in an archive table and read back for queries beyond the live database. Cloud Storage, Parquet and BigQuery were not done. Final code; the public copy simulates this step. |
-| R-80 | Audit packages built in the background | Implemented | — | `apps/api-audits/src/audits/audits.service.ts` | A worker claims jobs from a PostgreSQL table with `FOR UPDATE SKIP LOCKED`, retries stalled ones up to three times after a timeout, and records a SHA-256 checksum for each package. Final code; not in the public copy. |
+| R-54 | Monthly range partitions | Implemented | — | `apps/api-audits/migrations/1769378196773-InitialSchema.ts:42-70`; `apps/api-audits/src/audits/audits.service.ts` | Initial partitions for January–April 2026; a maintenance step creates partitions six months ahead, run on demand and by the archive lifecycle. Final code; the public copy was simplified on publication and is restored by the [publication update](https://github.com/lucidityflows/verichron-recover/pull/3). |
+| R-55 | Archive after 90 days | Partial | In progress | `apps/api-audits/src/audits/audits.service.ts` | Each month older than 90 days is exported to a JSONL file with a SHA-256 checksum, recorded in an archive table and read back for queries beyond the live database. Cloud Storage, Parquet and BigQuery were not done. Final code; the public copy was simplified on publication and is restored by the [publication update](https://github.com/lucidityflows/verichron-recover/pull/3). |
+| R-80 | Audit packages built in the background | Implemented | — | `apps/api-audits/src/audits/audits.service.ts` | A worker claims jobs from a PostgreSQL table with `FOR UPDATE SKIP LOCKED`, retries stalled ones up to three times after a timeout, and records a SHA-256 checksum for each package. Final code; added to the public copy by the [publication update](https://github.com/lucidityflows/verichron-recover/pull/3). |
 | R-56 | 7-year retention | Designed only | In progress | — | Depends on R-55. |
 | R-57 | Nightly AI compliance brief | Designed only | In progress | `apps/api-audits/src/audits/audits.service.ts:488-557` | A SQL count of `%FAILED%` / `%ERROR%` actions, triggered manually. No scheduler, BigQuery or LLM. |
 
@@ -144,7 +144,7 @@ Status records whether the behavior exists in the final code. It is not a measur
 | R-73 | Consumer portal: cross-agency view, contact preferences per agency, debt validation, negotiation, calm design | Partial | Deferred | `apps/ui-consumers/src/features/` | Screens built (dashboard, journey map, validation vault, negotiation wizard); apart from sign-in, not yet connected to the services. |
 | R-77 | Shared sign-in front end that hands each person to the right front end | Implemented | — | `apps/ui-auth/src/` | Hand-off passes tokens in the URL (K-04). |
 | R-78 | Public product site | Implemented | — | `apps/ui-marketing/src/` | |
-| R-81 | Audit screens: log search, pagination and CSV export (`ui-ops`); audit request center and reports (`ui-managers`) | Implemented | — | `apps/ui-ops/src/features/system/AuditLogPage.tsx`; `apps/ui-managers/src/features/auditing/` | Final code; the public copy has earlier, smaller versions. |
+| R-81 | Audit screens: log search, pagination and CSV export (`ui-ops`); audit request center and reports (`ui-managers`) | Implemented | — | `apps/ui-ops/src/features/system/AuditLogPage.tsx`; `apps/ui-managers/src/features/auditing/` | Final code; the public copy had earlier versions, replaced by the [publication update](https://github.com/lucidityflows/verichron-recover/pull/3). |
 | R-74 | Debt validation answered in minutes rather than weeks | Designed only | Deferred | — | A design goal; never measured. |
 
 ## Summary counts
@@ -181,4 +181,18 @@ Recover's environments were shut down in May 2026, and nothing described here is
 | K-03 | The assignment orchestrator calls `/internal/collectors/{workload,skills,territories}`; the controller serves `/internal/collectors/profiles/...`. | Paths changed in the route refactor; this caller was not updated. | Update the three paths. Until then, skill, territory and workload strategies fall back to round-robin. |
 | K-04 | Refresh tokens are returned in the response body, are not rotated or revocable, and the sign-in front end passes tokens to other front ends in the URL fragment. | The cross-front-end sign-in flow was built before the token design was finished. | HttpOnly refresh cookie, rotation on use, a revocation list, and a code exchange instead of tokens in the URL. |
 | K-05 | The SSN encryption key falls back to a hard-coded development key when the environment variable is unset. | A development convenience never removed. | Fail at startup when the key is unset; use Cloud KMS. |
+| K-06 | The audit request worker (R-80) starts with the service and claims jobs from `audit_requests`. A failed claim, such as a query made before migrations have run, was an unhandled promise rejection, and Node exited. | The worker's tick had `try`/`finally` but no `catch`. In staging, migrations ran before the services started, so it did not surface. | **Fixed** in the [publication update](https://github.com/lucidityflows/verichron-recover/pull/3) (commit `f5fc0eb`): a failed tick is logged and retried on the next interval, with a unit test that fails without the fix. |
 
+---
+
+## Changes since 9 March 2026
+
+The register describes the code as it stood on 9 March 2026. When the repository was published in November 2026, the public copy was brought up to date so that its continuous integration passes, in one [publication update](https://github.com/lucidityflows/verichron-recover/pull/3). Each change is a separate commit there:
+
+- The final audit work, simplified when the repository was cleaned, was restored (R-54, R-55, R-80, R-81).
+- Docker images and CI moved from Node 20, past its end of life, to Node 22 LTS.
+- The CI workflow was aligned with the repository's own setup: shared packages are linked after they are built, as the README describes, and the journey tests run after migrations and seeding, as the test CLI describes.
+- Lint errors raised by the current version of the linter were fixed in the code.
+- One bug was fixed: the audit worker crash (K-06).
+
+None of these changes alters a status above. Design and behavior are described as of 9 March 2026.
