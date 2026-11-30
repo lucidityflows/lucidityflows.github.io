@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpen,
   ArrowRight,
@@ -16,10 +16,40 @@ import { RecoverSummary } from './components/RecoverSummary';
 
 type ViewMode = 'home' | 'recover' | 'projects';
 
+/**
+ * Each view has its own path, so it can be linked to and shared.
+ * scripts/prerender-routes.mjs writes a matching index.html for each path at build time.
+ */
+const ROUTES: Record<ViewMode, { path: string; title: string }> = {
+  home: { path: '/', title: 'Robert Torres — Lead Systems Architect & Founder, Verichron Inc.' },
+  recover: { path: '/recover/', title: 'Recover — Robert Torres' },
+  projects: { path: '/projects/', title: 'Systems & Work — Robert Torres' },
+};
+
+const viewFromPath = (pathname: string): ViewMode => {
+  const segment = pathname.replace(/^\/+|\/+$/g, '');
+  if (segment === 'recover') return 'recover';
+  if (segment === 'projects') return 'projects';
+  return 'home';
+};
+
 export function App() {
-  const [view, setView] = useState<ViewMode>('home');
+  const [view, setView] = useState<ViewMode>(() => viewFromPath(window.location.pathname));
+
+  useEffect(() => {
+    const onPopState = () => setView(viewFromPath(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.title = ROUTES[view].title;
+  }, [view]);
 
   const navigate = (next: ViewMode) => {
+    if (next !== view) {
+      window.history.pushState(null, '', ROUTES[next].path);
+    }
     setView(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
